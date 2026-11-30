@@ -1,4 +1,4 @@
-import { flor } from '../icons.js?v=209';
+import { flor } from '../icons.js?v=210';
 
 export default {
   titulo: () => 'Prospecção',

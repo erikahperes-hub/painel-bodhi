@@ -1,5 +1,5 @@
-import { store } from './store.js?v=209';
-import { config } from './config.js?v=209';
+import { store } from './store.js?v=210';
+import { config } from './config.js?v=210';
 
 // A chave do Asaas nunca fica neste site: ela fica guardada no servidor (função "asaas" do Supabase).
 let cache = null;
