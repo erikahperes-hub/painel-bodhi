@@ -1,12 +1,12 @@
-import { store } from './store.js?v=210';
-import { esc, toast, dataBR, urlSegura, diasAte } from './util.js?v=210';
-import { ic } from './icons.js?v=210';
-import { confirmar, abrirGaveta, abrirModal } from './ui.js?v=210';
-import { ETAPAS, FORMATOS, REDES, atrasada } from './conteudo.js?v=210';
-import { idDrive, avisoLinkDrive, urlAbrir, urlBaixar, urlImagem } from './drive.js?v=210';
-import { escolherDaPasta } from './drive-escolher.js?v=210';
-import { prepararGoogle, tokenValido, entrarGoogle, pastaDestino, enviarArquivo, nomeDoArquivo, compartilharPublico } from './drive-envio.js?v=210';
-import { config } from './config.js?v=210';
+import { store } from './store.js?v=211';
+import { esc, toast, dataBR, urlSegura, diasAte } from './util.js?v=211';
+import { ic } from './icons.js?v=211';
+import { confirmar, abrirGaveta, abrirModal } from './ui.js?v=211';
+import { ETAPAS, FORMATOS, REDES, atrasada } from './conteudo.js?v=211';
+import { idDrive, avisoLinkDrive, urlAbrir, urlBaixar, urlImagem } from './drive.js?v=211';
+import { escolherDaPasta } from './drive-escolher.js?v=211';
+import { prepararGoogle, tokenValido, entrarGoogle, pastaDestino, enviarArquivo, nomeDoArquivo, compartilharPublico } from './drive-envio.js?v=211';
+import { config } from './config.js?v=211';
 
 // Ficha da tarefa de conteúdo. Pensada para o dia a dia de quem cria posts:
 //  - em cima, o caminho da tarefa (planejamento até publicado) com o próximo passo em destaque;
@@ -121,23 +121,24 @@ export function abrirTarefa(p = null, padrao = {}) {
     const botao = (acao, rot, extra = '') => `<button type="button" class="ft-slot-b" data-t="${acao}" ${extra}>${rot}</button>`;
     const abrir = (id) => `<a class="ft-slot-b" href="${esc(urlAbrir(id))}" target="_blank" rel="noopener noreferrer">Abrir</a>`;
     const baixar = (id) => `<a class="ft-slot-b" href="${esc(urlBaixar(id))}" target="_blank" rel="noopener noreferrer">Baixar</a>`;
-    const vazio = (slot, icone, rot, dica) => `<div class="ft-slot vazio">${ic(icone)}<span class="ft-slot-c"><b>${rot}</b><span>${dica}</span><span class="ft-slot-a"><button type="button" class="ft-slot-b pri" data-t="enviar-slot" data-slot="${slot}">${ic('upload')}Enviar arquivo</button><button type="button" class="ft-slot-b" data-t="slot" data-slot="${slot}">Escolher do Drive</button><button type="button" class="ft-slot-b" data-t="colar-link" data-slot="${slot}">Colar link do Drive</button></span></span></div>`;
+    const vazio = (slot, icone, rot) => `<div class="ft-slot vazio">${ic(icone)}<span class="ft-slot-c"><b>${rot}</b><span>Ainda não anexado</span></span></div>`;
     const cheio = (id, rot, sobre, acoes) => `<div class="ft-slot cheio"><div class="ft-slot-img"><img src="${esc(urlImagem(id, 240))}" data-id="${esc(id)}" alt="" loading="lazy">${sobre}</div><div class="ft-slot-c"><b>${rot}</b><div class="ft-slot-a">${acoes}</div></div></div>`;
     const slotVideo = video
-      ? cheio(video.id, 'Vídeo', `<span class="ft-slot-p">${ic('play')}</span>`, `${botao('slot', 'Trocar', 'data-slot="video"')}${abrir(video.id)}${baixar(video.id)}${botao('rm-midia', 'Tirar', `data-i="${iv}"`)}`)
-      : vazio('video', 'play', 'Vídeo', 'Envie do celular ou do computador, ou escolha da pasta do cliente');
+      ? cheio(video.id, 'Vídeo', `<span class="ft-slot-p">${ic('play')}</span>`, `${abrir(video.id)}${baixar(video.id)}${botao('rm-midia', 'Tirar', `data-i="${iv}"`)}`)
+      : vazio('video', 'play', 'Vídeo');
     const slotCapa = t.capa
-      ? cheio(t.capa, 'Capa', '', `${botao('slot', 'Trocar', 'data-slot="capa"')}${abrir(t.capa)}${baixar(t.capa)}${botao('rm-capa', 'Tirar')}`)
-      : vazio('capa', 'image', 'Capa', 'Envie do celular ou do computador, ou escolha da pasta do cliente');
+      ? cheio(t.capa, 'Capa', '', `${abrir(t.capa)}${baixar(t.capa)}${botao('rm-capa', 'Tirar')}`)
+      : vazio('capa', 'image', 'Capa');
     const miniArte = (m, k) => `<div class="ft-th" data-i="${m.i}"><img src="${esc(urlImagem(m.id, 320))}" data-id="${esc(m.id)}" alt="" loading="lazy"><span class="ft-th-t">${k + 1}</span><button type="button" class="ft-th-x" data-t="rm-midia" data-i="${m.i}" aria-label="Tirar a arte ${k + 1}">${ic('x')}</button><a class="ft-th-a" href="${esc(urlAbrir(m.id))}" target="_blank" rel="noopener noreferrer" aria-label="Abrir a arte ${k + 1} no Drive"></a></div>`;
-    const slotArte = `<div class="ft-slot arte"><div class="ft-slot-ti"><b>${carrossel ? 'Slides do carrossel' : 'Arte'}</b>${imagens.length ? `<span class="ft-n">${imagens.length}</span>` : ''}<span class="ft-slot-a ft-slot-ml">${botao('enviar-slot', 'Enviar arquivo', 'data-slot="arte"')}${botao('colar-link', 'Colar link', 'data-slot="arte"')}${botao('slot', imagens.length ? (carrossel ? 'Adicionar do Drive' : 'Trocar') : 'Escolher do Drive', 'data-slot="arte"')}</span></div>${imagens.length ? `<div class="ft-ths">${imagens.map(miniArte).join('')}</div>` : `<p class="ft-slot-d">${carrossel ? 'Um arquivo por slide, na ordem em que o cliente vai ver.' : 'A imagem do post.'}</p>`}</div>`;
+    const slotArte = `<div class="ft-slot arte"><div class="ft-slot-ti"><b>${carrossel ? 'Slides do carrossel' : 'Arte'}</b>${imagens.length ? `<span class="ft-n">${imagens.length}</span>` : ''}</div>${imagens.length ? `<div class="ft-ths">${imagens.map(miniArte).join('')}</div>` : `<p class="ft-slot-d">${carrossel ? 'Um arquivo por slide, na ordem em que o cliente vai ver.' : 'A imagem do post.'}</p>`}</div>`;
     const partes = vertical ? `${slotVideo}${slotCapa}${imagens.length ? slotArte : ''}` : `${video ? slotVideo : ''}${slotArte}`;
-    return `<div class="ft-slots">${partes}</div>
+    const caixaLinks = `<div class="ft-colar"><textarea data-colar rows="2" placeholder="Cole aqui o link do Drive (vídeo, capa ou arte). Pode colar vários, um em cada linha." aria-label="Links do Drive" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><button type="button" class="btn pri sm" data-t="add-links">Adicionar</button></div>`;
+    return `${caixaLinks}<div class="ft-slots">${partes}</div>
       <div class="ft-envio-st" data-envio-st aria-live="polite"></div>
       <div data-acesso aria-live="polite"></div>
       <input type="file" data-envio-slot hidden>
-      <details class="ft-mais ft-outro"><summary>Colar link de um arquivo do Drive</summary>
-        <div class="ft-add"><select data-nova="tipo" aria-label="O que é o arquivo">${vertical ? '<option value="video">Vídeo</option><option value="capa">Capa</option>' : '<option value="imagem">Arte</option><option value="video">Vídeo</option>'}</select><input data-nova="url" placeholder="Cole o link do arquivo no Drive e aperte Enter" aria-label="Link do arquivo no Drive"><button type="button" class="btn sec sm" data-t="add-midia">${ic('plus')}Adicionar</button></div>
+      <details class="ft-mais ft-outro"><summary>Outras formas de anexar</summary>
+        ${[vertical || video ? ['video', 'Vídeo'] : null, vertical ? ['capa', 'Capa'] : null, !vertical || imagens.length ? ['arte', carrossel ? 'Slides' : 'Arte'] : null].filter(Boolean).map(([sl, nome]) => `<div class="ft-outra"><b>${nome}</b>${botao('enviar-slot', 'Enviar arquivo', `data-slot="${sl}"`)}${botao('slot', 'Escolher do Drive', `data-slot="${sl}"`)}</div>`).join('')}
       </details>`;
   };
 
@@ -232,7 +233,7 @@ export function abrirTarefa(p = null, padrao = {}) {
       ${ajustesPlano ? `<section class="ft-s ft-alerta"><h3>${ic('alert')}Alteração pedida no planejamento</h3><textarea data-campo="ajustePlano" rows="2" placeholder="O que o cliente pediu para mudar na ideia ou no roteiro">${esc(t.ajustePlano || '')}</textarea></section>` : ''}
       <section class="ft-s"><h3>Ideia e roteiro</h3><textarea data-campo="roteiro" rows="4" placeholder="Qual é a ideia? Como é o vídeo, cena a cena? Quando o planejamento é enviado para aprovação, o cliente lê este texto: escreva sem comentário interno.">${esc(t.roteiro || '')}</textarea><div class="ft-plano" data-plano>${planoLinha(t)}</div></section>
       <section class="ft-s"><div class="ft-h"><h3>Legenda</h3><span class="ft-h-d"><small class="ft-cont" data-cont>${contar(t.legenda)}</small><button type="button" class="btn ghost sm" data-t="copiar">${ic('link')}Copiar</button></span></div><textarea data-campo="legenda" rows="4" placeholder="Texto que o cliente vê junto com a arte na hora de aprovar.">${esc(t.legenda || '')}</textarea></section>
-      ${t.id || id ? anexosSecao(t) : ''}`;
+      ${config.anexosAtivos && (t.id || id) ? anexosSecao(t) : ''}`; // caixa "Anexos" escondida até rodar supabase/anexos.sql e ligar config.anexosAtivos
   };
 
   // Comentários em destaque; os fixados ficam no alto (é para onde vão os combinados que não podem se perder).
@@ -515,18 +516,37 @@ export function abrirTarefa(p = null, padrao = {}) {
     pintarArquivos();
   };
 
-  const adicionarArquivo = async () => {
-    const url = q('[data-nova=url]');
-    const tipo = q('[data-nova=tipo]').value;
-    const texto = url.value.trim();
-    if (!texto) { url.focus(); return; }
-    const fid = idDrive(texto);
-    if (!fid) { toast(avisoLinkDrive(texto), true); return; }
-    if (tipo === 'capa') await mudar({ capa: fid });
-    else if (tipo === 'video') await mudar({ midias: [{ tipo: 'video', id: fid }, ...(atual().midias || []).filter((m) => m.tipo !== 'video')] });
-    else await mudar({ midias: [...(atual().midias || []), { tipo, id: fid }] });
+  // Cola um ou vários links do Drive. O painel descobre sozinho o que é cada arquivo: vídeo vai para Vídeo; imagem vira Capa
+  // (reels e story, se ainda não tem) ou Arte/slide.
+  const tipoDoArquivo = async (arq) => {
+    try {
+      const r = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(arq)}?fields=mimeType&supportsAllDrives=true&key=${encodeURIComponent(config.driveKey)}`);
+      if (r.ok) { const mt = String((await r.json()).mimeType || ''); return mt.startsWith('video/') ? 'video' : mt.startsWith('image/') ? 'imagem' : ''; }
+    } catch { /* sem internet ou arquivo privado: cai no palpite abaixo */ }
+    return '';
+  };
+  const adicionarLinks = async () => {
+    const campo = q('[data-colar]');
+    const partes = (campo?.value || '').split(/[\s,;]+/).map((x) => x.trim()).filter(Boolean);
+    if (!partes.length) { campo?.focus(); return; }
+    const ids = [];
+    for (const p of partes) { const fid = idDrive(p); if (!fid) { toast(avisoLinkDrive(p), true); return; } if (!ids.includes(fid)) ids.push(fid); }
+    const botaoAdd = q('[data-t="add-links"]'); if (botaoAdd) botaoAdd.disabled = true;
+    const tipos = await Promise.all(ids.map(tipoDoArquivo));
+    let t = atual();
+    const vertical = t.formato === 'reels' || t.formato === 'story';
+    let capa = t.capa || '';
+    let midias = [...(t.midias || [])];
+    ids.forEach((fid, k) => {
+      let tipo = tipos[k];
+      if (!tipo) tipo = vertical ? (midias.some((m) => m.tipo === 'video') ? 'imagem' : 'video') : 'imagem'; // arquivo privado: palpite pela ordem
+      if (tipo === 'video') midias = [{ tipo: 'video', id: fid }, ...midias.filter((m) => m.tipo !== 'video')];
+      else if (vertical && !capa) capa = fid;
+      else midias = [...midias, { tipo: 'imagem', id: fid }];
+    });
+    await mudar({ capa, midias });
     pintarArquivos();
-    q('[data-nova=url]')?.focus();
+    toast(ids.length > 1 ? `${ids.length} arquivos anexados` : 'Arquivo anexado');
   };
 
   const enviarComentario = async () => {
@@ -652,7 +672,7 @@ Qualquer dúvida, é só chamar!`;
       try { await navigator.clipboard.writeText(txt); toast('Legenda copiada'); } catch { toast('Não consegui copiar. Selecione o texto e use Ctrl+C.', true); }
       return;
     }
-    if (a === 'add-midia') return adicionarArquivo();
+    if (a === 'add-links') return adicionarLinks();
     if (a === 'slot') return escolherArquivo(b.dataset.slot);
     if (a === 'rm-capa') { await mudar({ capa: '' }, 'tirou a capa'); pintarArquivos(); return; }
     if (a === 'anexar') return q('[data-anexo-in]')?.click();
@@ -661,18 +681,6 @@ Qualquer dúvida, é só chamar!`;
     if (a === 'enviar-slot') return escolherNoCelular(b.dataset.slot);
     if (a === 'enviar-pendente') return enviarPendente();
     if (a === 'liberar') return liberarArquivos();
-    if (a === 'colar-link') {
-      // Arquivo que está em qualquer lugar do Drive: abre o campo de link já com o tipo certo.
-      const det = q('.ft-outro');
-      if (det) det.open = true;
-      const tipo = q('[data-nova="tipo"]');
-      const alvo = b.dataset.slot === 'video' ? 'video' : b.dataset.slot === 'capa' ? 'capa' : 'imagem';
-      if (tipo && [...tipo.options].some((o) => o.value === alvo)) tipo.value = alvo;
-      const campo = q('[data-nova="url"]');
-      campo?.scrollIntoView({ block: 'center' });
-      campo?.focus();
-      return;
-    }
     if (a === 'rm-midia') {
       const i = Number(b.dataset.i);
       await mudar({ midias: (atual().midias || []).filter((_, k) => k !== i) });
@@ -765,7 +773,7 @@ Qualquer dúvida, é só chamar!`;
   g.el.addEventListener('submit', (e) => { e.preventDefault(); enviarComentario(); });
   g.el.addEventListener('keydown', (e) => {
     if (e.target.matches('[data-comentar]') && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); enviarComentario(); }
-    if (e.target.matches('[data-nova=url]') && e.key === 'Enter') { e.preventDefault(); adicionarArquivo(); }
+    if (e.target.matches('[data-colar]') && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); adicionarLinks(); }
     if (e.target.matches('.ft-titulo') && e.key === 'Enter') { e.preventDefault(); e.target.blur(); }
     if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); irParaVizinha(e.key === 'ArrowLeft' ? -1 : 1); }
   });

@@ -1,8 +1,8 @@
-import { store } from '../store.js?v=210';
-import { logo } from '../logo.js?v=210';
-import { esc, brl, semTravessao } from '../util.js?v=210';
-import { faixaProposta } from '../calc.js?v=210';
-import { documento, abrirDocumento } from './base.js?v=210';
+import { store } from '../store.js?v=211';
+import { logo } from '../logo.js?v=211';
+import { esc, brl, semTravessao } from '../util.js?v=211';
+import { faixaProposta } from '../calc.js?v=211';
+import { documento, abrirDocumento } from './base.js?v=211';
 
 const CSS = `
 @page{size:A4;margin:0}

@@ -1,8 +1,8 @@
-import { store } from '../store.js?v=210';
-import { metricas } from '../calc.js?v=210';
-import { brl, esc, toast } from '../util.js?v=210';
-import { ic } from '../icons.js?v=210';
-import { formulario, confirmar } from '../ui.js?v=210';
+import { store } from '../store.js?v=211';
+import { metricas } from '../calc.js?v=211';
+import { brl, esc, toast } from '../util.js?v=211';
+import { ic } from '../icons.js?v=211';
+import { formulario, confirmar } from '../ui.js?v=211';
 
 // Nome antigo do motivo, ainda salvo em alguns bancos, exibido com o termo novo.
 const titulo = (t) => (t === 'Financeiro do cliente' ? 'Problemas financeiros' : t);

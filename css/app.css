@@ -1443,6 +1443,16 @@ html[data-modo="noturno"] .chip.collab,html[data-modo="noturno"] .cal-collab{bac
 .ft-slot.arte{display:block;background:var(--canvas);border:1px solid var(--line);padding:10px}
 .ft-slot-ti{display:flex;align-items:center;gap:8px;margin:0 0 8px}
 .ft-slot-ml{margin-left:auto}
+.ft-colar{display:flex;gap:8px;align-items:flex-end;margin:0 0 10px;width:100%}
+.ft-colar textarea{flex:1;min-width:0;min-height:56px;resize:vertical;border:1.5px dashed var(--petroleo);border-radius:14px;background:var(--pet-s);padding:10px 12px;font:500 13.5px var(--ui);color:var(--ink)}
+.ft-colar textarea:focus{outline:2px solid var(--petroleo);outline-offset:1px;background:var(--card)}
+@media (max-width:700px){.ft-colar{flex-direction:column;align-items:stretch}.ft-colar .btn{width:100%}}
+.ft-slot.vazio{cursor:default}
+.ft-slot.vazio:hover{border-color:var(--line);background:var(--canvas)}
+.ft-slot.vazio .ft-slot-c{width:100%}
+.ft-slot.arte .ft-colar{margin-top:10px}
+.ft-outra{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.ft-outra b{min-width:64px;font-size:13px}
 .ft-slot-b.pri{background:var(--petroleo);color:var(--creme)}
 .ft-slot-b.pri:hover{background:var(--petroleo);color:var(--creme);filter:brightness(1.15)}
 .ft-slot-b svg{width:13px;height:13px;margin-right:5px}
