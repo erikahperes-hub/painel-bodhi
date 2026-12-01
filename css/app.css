@@ -1576,3 +1576,13 @@ html[data-modo="noturno"] .chip.collab,html[data-modo="noturno"] .cal-collab{bac
 .cal-p.fm-story{background:#CDCFD1;color:#17191B}
 .cal-p.fm-feed{background:#EFD48A;color:#53390A}
 .cal-p small{opacity:.9}
+/* Calendário: concluída = bloco clareado, mas o check verde e a bolinha de etapa ficam inteiros (sem transparência) */
+.cal-p.feita,.cal-p.feita:hover{opacity:1}
+.cal-p.feita::before{content:"";position:absolute;inset:0;border-radius:inherit;background:rgba(255,255,255,.5);pointer-events:none}
+.cal-p.feita .chk,.cal-p.feita .cal-st{position:relative;z-index:1}
+.cal-p.feita .cal-st{position:absolute}
+.cal-p.feita .chk.on{background:var(--verde);border-color:var(--verde);box-shadow:0 0 0 2px #fff}
+.cal-p.feita .chk.on svg{color:#fff}
+/* Dias de outro mês: só o número fica claro; as tarefas deles continuam com a cor inteira */
+.dia.fora{opacity:1;background:#F4F6F8}
+.dia.fora .dia-h{opacity:.5}
