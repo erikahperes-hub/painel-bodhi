@@ -1,12 +1,12 @@
-import { store } from './store.js?v=216';
-import { esc, toast, dataBR, urlSegura, diasAte } from './util.js?v=216';
-import { ic } from './icons.js?v=216';
-import { confirmar, abrirGaveta, abrirModal } from './ui.js?v=216';
-import { ETAPAS, FORMATOS, REDES, atrasada } from './conteudo.js?v=216';
-import { idDrive, avisoLinkDrive, urlAbrir, urlBaixar, urlImagem, urlPlayer } from './drive.js?v=216';
-import { escolherDaPasta } from './drive-escolher.js?v=216';
-import { prepararGoogle, tokenValido, entrarGoogle, pastaDestino, enviarArquivo, nomeDoArquivo, compartilharPublico } from './drive-envio.js?v=216';
-import { config } from './config.js?v=216';
+import { store } from './store.js?v=217';
+import { esc, toast, dataBR, urlSegura, diasAte } from './util.js?v=217';
+import { ic } from './icons.js?v=217';
+import { confirmar, abrirGaveta, abrirModal } from './ui.js?v=217';
+import { ETAPAS, FORMATOS, REDES, atrasada } from './conteudo.js?v=217';
+import { idDrive, avisoLinkDrive, urlAbrir, urlBaixar, urlImagem, urlPlayer } from './drive.js?v=217';
+import { escolherDaPasta } from './drive-escolher.js?v=217';
+import { prepararGoogle, tokenValido, entrarGoogle, pastaDestino, enviarArquivo, nomeDoArquivo, compartilharPublico } from './drive-envio.js?v=217';
+import { config } from './config.js?v=217';
 
 // Ficha da tarefa de conteúdo. Pensada para o dia a dia de quem cria posts:
 //  - em cima, o caminho da tarefa (planejamento até publicado) com o próximo passo em destaque;
@@ -119,16 +119,17 @@ export function abrirTarefa(p = null, padrao = {}) {
     const vertical = t.formato === 'reels' || t.formato === 'story';
     const carrossel = t.formato === 'carrossel';
     const botao = (acao, rot, extra = '') => `<button type="button" class="ft-slot-b" data-t="${acao}" ${extra}>${rot}</button>`;
-    const abrir = (id, icone = 'play') => `<a class="ft-ib" href="${esc(urlAbrir(id))}" target="_blank" rel="noopener noreferrer" title="Visualizar" aria-label="Visualizar">${ic(icone)}</a>`;
+    // Visualizar abre a tela cheia do próprio painel (vídeo e capa lado a lado nas miniaturas), sem ir para o Drive.
+    const abrir = (chave, icone = 'play') => `<button type="button" class="ft-ib" data-t="ver-seq" data-k="${chave}" title="Visualizar em tela cheia" aria-label="Visualizar em tela cheia">${ic(icone)}</button>`;
     const baixar = (id) => `<a class="ft-ib" href="${esc(urlBaixar(id))}" target="_blank" rel="noopener noreferrer" title="Baixar" aria-label="Baixar">${ic('download')}</a>`;
     const tirar = (acao, quem, extra = '') => `<button type="button" class="ft-ib ft-ib-x" data-t="${acao}" ${extra} title="Excluir da tarefa (o arquivo continua no Drive)" aria-label="Excluir ${quem} da tarefa">${ic('trash')}</button>`;
     const vazio = (slot, icone, rot) => `<div class="ft-slot vazio">${ic(icone)}<span class="ft-slot-c"><b>${rot}</b><span>Ainda não anexado</span></span></div>`;
     const cheio = (id, rot, sobre, acoes) => `<div class="ft-slot cheio"><div class="ft-slot-img"><img src="${esc(urlImagem(id, 240))}" data-id="${esc(id)}" alt="" loading="lazy">${sobre}</div><div class="ft-slot-c"><b>${rot}</b><div class="ft-slot-a">${acoes}</div></div></div>`;
     const slotVideo = video
-      ? cheio(video.id, 'Vídeo', `<span class="ft-slot-p">${ic('play')}</span>`, `${abrir(video.id)}${baixar(video.id)}${tirar('rm-midia', 'o vídeo', `data-i="${iv}"`)}`)
+      ? cheio(video.id, 'Vídeo', `<span class="ft-slot-p">${ic('play')}</span>`, `${abrir('video')}${baixar(video.id)}${tirar('rm-midia', 'o vídeo', `data-i="${iv}"`)}`)
       : vazio('video', 'play', 'Vídeo');
     const slotCapa = t.capa
-      ? cheio(t.capa, 'Capa', '', `${abrir(t.capa, 'image')}${baixar(t.capa)}${tirar('rm-capa', 'a capa')}`)
+      ? cheio(t.capa, 'Capa', '', `${abrir('capa', 'image')}${baixar(t.capa)}${tirar('rm-capa', 'a capa')}`)
       : vazio('capa', 'image', 'Capa');
     const miniArte = (m, k) => `<div class="ft-th" data-i="${m.i}"><img src="${esc(urlImagem(m.id, 320))}" data-id="${esc(m.id)}" alt="" loading="lazy"><span class="ft-th-t">${k + 1}</span><button type="button" class="ft-th-x" data-t="rm-midia" data-i="${m.i}" aria-label="Tirar a arte ${k + 1}">${ic('x')}</button><a class="ft-th-a" href="${esc(urlAbrir(m.id))}" target="_blank" rel="noopener noreferrer" aria-label="Abrir a arte ${k + 1} no Drive"></a></div>`;
     const slotArte = `<div class="ft-slot arte"><div class="ft-slot-ti"><b>${carrossel ? 'Slides do carrossel' : 'Arte'}</b>${imagens.length ? `<span class="ft-n">${imagens.length}</span>` : ''}</div>${imagens.length ? `<div class="ft-ths">${imagens.map(miniArte).join('')}</div>` : `<p class="ft-slot-d">${carrossel ? 'Um arquivo por slide, na ordem em que o cliente vai ver.' : 'A imagem do post.'}</p>`}</div>`;
@@ -373,9 +374,14 @@ export function abrirTarefa(p = null, padrao = {}) {
     const ms = t.midias || [];
     const video = ms.find((m) => m.tipo === 'video');
     const imagens = ms.filter((m) => m.tipo !== 'video');
-    const itens = [...(video ? [video] : []), ...imagens];
+    const carrossel = t.formato === 'carrossel';
+    // Carrossel: vídeo (se houver) e slides. Reels, story e estático: vídeo, capa e arte.
+    const itens = carrossel
+      ? [...(video ? [{ ...video, rot: 'Vídeo' }] : []), ...imagens.map((m, n) => ({ ...m, rot: `Slide ${n + 1} de ${imagens.length}`, curto: `Slide ${n + 1}` }))]
+      : [...(video ? [{ ...video, rot: 'Vídeo', curto: 'Vídeo' }] : []), ...(t.capa ? [{ tipo: 'imagem', id: t.capa, capa: true, rot: 'Capa', curto: 'Capa' }] : []), ...imagens.map((m, n) => ({ ...m, rot: imagens.length > 1 ? `Arte ${n + 1} de ${imagens.length}` : 'Arte', curto: imagens.length > 1 ? `Arte ${n + 1}` : 'Arte' }))];
     if (!itens.length) return;
-    let k = Math.min(Math.max(inicio, 0), itens.length - 1);
+    const pedido = typeof inicio === 'string' ? itens.findIndex((x) => (inicio === 'video' ? x.tipo === 'video' : x.capa)) : inicio;
+    let k = Math.min(Math.max(pedido, 0), itens.length - 1);
     let m2;
     const teclas = (e) => { if (e.key === 'ArrowRight') { e.preventDefault(); ir(1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); ir(-1); } };
     const ir = (d) => { const n = k + d; if (n < 0 || n >= itens.length) return; k = n; desenhar(); };
@@ -383,14 +389,13 @@ export function abrirTarefa(p = null, padrao = {}) {
       const palco = m2.corpo.querySelector('[data-palco]');
       const it = itens[k];
       const ehVideo = it.tipo === 'video';
-      const numero = k + 1 - (video ? 1 : 0);
       if (ehVideo) {
         palco.innerHTML = `<video controls playsinline autoplay preload="metadata" src="${esc(String(config.midiaProxy || '').replace(/\/$/, ''))}/?id=${encodeURIComponent(it.id)}"></video>`;
         palco.querySelector('video').addEventListener('error', () => { palco.innerHTML = `<iframe src="${esc(urlPlayer(it.id))}" allow="autoplay; fullscreen" allowfullscreen></iframe>`; });
       } else {
-        palco.innerHTML = `<img src="${esc(urlImagem(it.id, 1080))}" alt="Slide ${numero}">`;
+        palco.innerHTML = `<img src="${esc(urlImagem(it.id, 1080))}" alt="${esc(it.rot)}">`;
       }
-      m2.corpo.querySelector('[data-leg]').textContent = ehVideo ? 'Vídeo' : `Slide ${numero} de ${imagens.length}`;
+      m2.corpo.querySelector('[data-leg]').textContent = it.rot;
       m2.corpo.querySelector('[data-prev]').disabled = k === 0;
       m2.corpo.querySelector('[data-next]').disabled = k === itens.length - 1;
       m2.corpo.querySelectorAll('[data-ponto]').forEach((p) => p.classList.toggle('on', Number(p.dataset.ponto) === k));
@@ -401,7 +406,7 @@ export function abrirTarefa(p = null, padrao = {}) {
       largo: true,
       corpo: `<div class="seq-v"><div class="seq-palco" data-palco></div>
         <div class="seq-barra"><button type="button" class="ft-ib" data-prev aria-label="Slide anterior">←</button><b data-leg></b><button type="button" class="ft-ib" data-next aria-label="Próximo slide">→</button></div>
-        <div class="seq-pontos">${itens.map((it, n) => `<button type="button" class="seq-ponto" data-ponto="${n}" aria-label="${it.tipo === 'video' ? 'Vídeo' : `Slide ${n + 1 - (video ? 1 : 0)}`}"><img src="${esc(urlImagem(it.id, 160))}" alt="" loading="lazy">${it.tipo === 'video' ? `<span class="seq-pv">${ic('play')}</span>` : ''}</button>`).join('')}</div></div>`,
+        <div class="seq-pontos">${itens.map((it, n) => `<button type="button" class="seq-ponto" data-ponto="${n}" aria-label="${esc(it.curto || it.rot)}" title="${esc(it.curto || it.rot)}"><img src="${esc(urlImagem(it.id, 160))}" alt="" loading="lazy">${it.tipo === 'video' ? `<span class="seq-pv">${ic('play')}</span>` : ''}${carrossel ? '' : `<span class="seq-rot">${esc(it.curto || '')}</span>`}</button>`).join('')}</div></div>`,
       aoAbrir: () => document.addEventListener('keydown', teclas),
       aoFechar: () => document.removeEventListener('keydown', teclas),
     });
@@ -771,7 +776,7 @@ Qualquer dúvida, é só chamar!`;
     if (a === 'enviar-slot') return escolherNoCelular(b.dataset.slot);
     if (a === 'enviar-pendente') return enviarPendente();
     if (a === 'liberar') return liberarArquivos();
-    if (a === 'ver-seq') return abrirSequencia(Number(b.dataset.k || 0));
+    if (a === 'ver-seq') { const kk = b.dataset.k || '0'; return abrirSequencia(kk === 'video' || kk === 'capa' ? kk : Number(kk)); }
     if (a === 'mover-slide') return moverSlide(Number(b.dataset.i), Number(b.dataset.d));
     if (a === 'rm-midia') {
       const i = Number(b.dataset.i);

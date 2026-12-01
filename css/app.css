@@ -1563,3 +1563,5 @@ html[data-modo="noturno"] .chip.collab,html[data-modo="noturno"] .cal-collab{bac
 .seq-ponto.on{opacity:1;box-shadow:0 0 0 2px var(--petroleo)}
 .seq-pv{position:absolute;inset:0;display:grid;place-items:center;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 @media (max-width:700px){.ft-fi{width:96px}.seq-palco{min-height:40vh}}
+.seq-rot{position:absolute;left:0;right:0;bottom:0;padding:3px 0;background:rgba(7,63,86,.85);color:var(--creme);font:700 10.5px var(--ui);text-align:center}
+.seq-ponto:has(.seq-rot){width:64px}

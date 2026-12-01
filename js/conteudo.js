@@ -1,5 +1,5 @@
-import { store } from './store.js?v=216';
-import { diasAte } from './util.js?v=216';
+import { store } from './store.js?v=217';
+import { diasAte } from './util.js?v=217';
 
 // Etapas do caminho de cada tarefa de conteúdo, na ordem em que acontecem.
 export const ETAPAS = [
