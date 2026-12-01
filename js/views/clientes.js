@@ -1,8 +1,8 @@
-import { store } from '../store.js?v=214';
-import { brl, esc, iniciais, toast, dataBR, mesAno, mesesEntre, mesesTxt, urlSegura, norm } from '../util.js?v=214';
-import { ic, flor } from '../icons.js?v=214';
-import { formulario, confirmar } from '../ui.js?v=214';
-import { ETAPAS, pecasDoCliente } from '../conteudo.js?v=214';
+import { store } from '../store.js?v=215';
+import { brl, esc, iniciais, toast, dataBR, mesAno, mesesEntre, mesesTxt, urlSegura, norm } from '../util.js?v=215';
+import { ic, flor } from '../icons.js?v=215';
+import { formulario, confirmar } from '../ui.js?v=215';
+import { ETAPAS, pecasDoCliente } from '../conteudo.js?v=215';
 
 const STATUS = {
   ativo: ['ok', 'Ativo'],

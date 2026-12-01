@@ -1,9 +1,9 @@
-import { config } from './config.js?v=214';
-import { logo } from './logo.js?v=214';
-import { ligarDicas } from './dicas.js?v=214';
-import { esc, hojeISO } from './util.js?v=214';
-import { ic, flor } from './icons.js?v=214';
-import { corpoRelatorio, ligarIndice, ymAnterior, ymMais, nomeMes } from './relatorio-html.js?v=214';
+import { config } from './config.js?v=215';
+import { logo } from './logo.js?v=215';
+import { ligarDicas } from './dicas.js?v=215';
+import { esc, hojeISO } from './util.js?v=215';
+import { ic, flor } from './icons.js?v=215';
+import { corpoRelatorio, ligarIndice, ymAnterior, ymMais, nomeMes } from './relatorio-html.js?v=215';
 
 // Página pública do relatório do cliente. Não tem login: o código do link (depois do #) identifica o cliente.
 // O banco só entrega os números DELE (função relatorio_ver): resultados do Instagram, stories, entregas do mês e metas.

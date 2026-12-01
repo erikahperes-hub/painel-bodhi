@@ -1,12 +1,12 @@
-import { store } from './store.js?v=214';
-import { esc, toast, dataBR, urlSegura, diasAte } from './util.js?v=214';
-import { ic } from './icons.js?v=214';
-import { confirmar, abrirGaveta, abrirModal } from './ui.js?v=214';
-import { ETAPAS, FORMATOS, REDES, atrasada } from './conteudo.js?v=214';
-import { idDrive, avisoLinkDrive, urlAbrir, urlBaixar, urlImagem } from './drive.js?v=214';
-import { escolherDaPasta } from './drive-escolher.js?v=214';
-import { prepararGoogle, tokenValido, entrarGoogle, pastaDestino, enviarArquivo, nomeDoArquivo, compartilharPublico } from './drive-envio.js?v=214';
-import { config } from './config.js?v=214';
+import { store } from './store.js?v=215';
+import { esc, toast, dataBR, urlSegura, diasAte } from './util.js?v=215';
+import { ic } from './icons.js?v=215';
+import { confirmar, abrirGaveta, abrirModal } from './ui.js?v=215';
+import { ETAPAS, FORMATOS, REDES, atrasada } from './conteudo.js?v=215';
+import { idDrive, avisoLinkDrive, urlAbrir, urlBaixar, urlImagem, urlPlayer } from './drive.js?v=215';
+import { escolherDaPasta } from './drive-escolher.js?v=215';
+import { prepararGoogle, tokenValido, entrarGoogle, pastaDestino, enviarArquivo, nomeDoArquivo, compartilharPublico } from './drive-envio.js?v=215';
+import { config } from './config.js?v=215';
 
 // Ficha da tarefa de conteúdo. Pensada para o dia a dia de quem cria posts:
 //  - em cima, o caminho da tarefa (planejamento até publicado) com o próximo passo em destaque;
@@ -132,7 +132,16 @@ export function abrirTarefa(p = null, padrao = {}) {
       : vazio('capa', 'image', 'Capa');
     const miniArte = (m, k) => `<div class="ft-th" data-i="${m.i}"><img src="${esc(urlImagem(m.id, 320))}" data-id="${esc(m.id)}" alt="" loading="lazy"><span class="ft-th-t">${k + 1}</span><button type="button" class="ft-th-x" data-t="rm-midia" data-i="${m.i}" aria-label="Tirar a arte ${k + 1}">${ic('x')}</button><a class="ft-th-a" href="${esc(urlAbrir(m.id))}" target="_blank" rel="noopener noreferrer" aria-label="Abrir a arte ${k + 1} no Drive"></a></div>`;
     const slotArte = `<div class="ft-slot arte"><div class="ft-slot-ti"><b>${carrossel ? 'Slides do carrossel' : 'Arte'}</b>${imagens.length ? `<span class="ft-n">${imagens.length}</span>` : ''}</div>${imagens.length ? `<div class="ft-ths">${imagens.map(miniArte).join('')}</div>` : `<p class="ft-slot-d">${carrossel ? 'Um arquivo por slide, na ordem em que o cliente vai ver.' : 'A imagem do post.'}</p>`}</div>`;
-    const partes = vertical ? `${slotVideo}${slotCapa}${imagens.length ? slotArte : ''}` : `${video ? slotVideo : ''}${slotArte}`;
+    // Carrossel: uma fita com a sequência (vídeo, se houver, e slides na ordem), com setas para mudar a ordem e tela cheia para ver.
+    const itensSeq = [...(video ? [{ ...video, i: iv }] : []), ...imagens];
+    const celula = (m, k) => {
+      const img = m.tipo !== 'video';
+      const pos = img ? imagens.findIndex((x) => x.i === m.i) : -1;
+      const rotulo = img ? `Slide ${pos + 1}` : 'Vídeo';
+      return `<div class="ft-fi"><button type="button" class="ft-fi-img" data-t="ver-seq" data-k="${k}" aria-label="Ver ${rotulo.toLowerCase()} em tamanho grande"><img src="${esc(urlImagem(m.id, 320))}" data-id="${esc(m.id)}" alt="" loading="lazy"><span class="ft-th-t">${img ? pos + 1 : `${ic('play')}Vídeo`}</span></button><div class="ft-fi-b">${img ? `<button type="button" class="ft-ib mini" data-t="mover-slide" data-i="${m.i}" data-d="-1" ${pos === 0 ? 'disabled' : ''} title="Mover para antes" aria-label="Mover ${rotulo.toLowerCase()} para antes">←</button><button type="button" class="ft-ib mini" data-t="mover-slide" data-i="${m.i}" data-d="1" ${pos === imagens.length - 1 ? 'disabled' : ''} title="Mover para depois" aria-label="Mover ${rotulo.toLowerCase()} para depois">→</button>` : ''}<button type="button" class="ft-ib mini ft-ib-x" data-t="rm-midia" data-i="${m.i}" title="Excluir da tarefa (o arquivo continua no Drive)" aria-label="Excluir ${rotulo.toLowerCase()} da tarefa">${ic('trash')}</button></div></div>`;
+    };
+    const sequencia = `<div class="ft-slot arte seq"><div class="ft-slot-ti"><b>Sequência do carrossel</b>${itensSeq.length ? `<span class="ft-n">${itensSeq.length}</span><span class="ft-slot-a ft-slot-ml"><button type="button" class="ft-slot-b pri" data-t="ver-seq" data-k="0">${ic('play')}Ver em tela cheia</button></span>` : ''}</div>${itensSeq.length ? `<div class="ft-fita">${itensSeq.map(celula).join('')}</div>` : '<p class="ft-slot-d">Um arquivo por slide, na ordem em que o cliente vai ver. Cole o link da pasta com os slides.</p>'}</div>`;
+    const partes = carrossel ? sequencia : vertical ? `${slotVideo}${slotCapa}${imagens.length ? slotArte : ''}` : `${video ? slotVideo : ''}${slotArte}`;
     const caixaLinks = `<div class="ft-colar"><textarea data-colar rows="2" placeholder="Cole aqui o link do Drive: de um arquivo, de vários (um por linha) ou de uma pasta com os slides." aria-label="Links do Drive" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><button type="button" class="btn pri sm" data-t="add-links">Adicionar</button></div>`;
     return `${caixaLinks}<div class="ft-slots">${partes}</div>
       <div class="ft-envio-st" data-envio-st aria-live="polite"></div>
@@ -346,6 +355,62 @@ export function abrirTarefa(p = null, padrao = {}) {
       ? `<div class="ft-acesso"><p><b>${ruins.length > 1 ? `${ruins.length} arquivos estão privados` : 'Um arquivo está privado'} no Drive.</b> O cliente e a prévia do painel não conseguem abrir. Acontece quando o arquivo fica fora da pasta Aprovação.</p><button type="button" class="btn pri sm" data-t="liberar">${ic('link')}Deixar visível por link</button></div>`
       : '';
   }
+  // Carrossel: mudar a ordem dos slides (só entre imagens; o vídeo fica à parte).
+  const moverSlide = async (i, d) => {
+    const ms = [...(atual().midias || [])];
+    const posicoes = ms.map((m, k) => (m.tipo !== 'video' ? k : -1)).filter((k) => k >= 0);
+    const pos = posicoes.indexOf(i);
+    const alvo = posicoes[pos + d];
+    if (pos < 0 || alvo === undefined) return;
+    [ms[i], ms[alvo]] = [ms[alvo], ms[i]];
+    await mudar({ midias: ms }, 'mudou a ordem dos slides');
+    pintarArquivos();
+  };
+
+  // Carrossel em tela cheia: vê slide por slide (setas do teclado ou da tela) e toca o vídeo, se houver.
+  const abrirSequencia = (inicio = 0) => {
+    const t = atual();
+    const ms = t.midias || [];
+    const video = ms.find((m) => m.tipo === 'video');
+    const imagens = ms.filter((m) => m.tipo !== 'video');
+    const itens = [...(video ? [video] : []), ...imagens];
+    if (!itens.length) return;
+    let k = Math.min(Math.max(inicio, 0), itens.length - 1);
+    let m2;
+    const teclas = (e) => { if (e.key === 'ArrowRight') { e.preventDefault(); ir(1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); ir(-1); } };
+    const ir = (d) => { const n = k + d; if (n < 0 || n >= itens.length) return; k = n; desenhar(); };
+    const desenhar = () => {
+      const palco = m2.corpo.querySelector('[data-palco]');
+      const it = itens[k];
+      const ehVideo = it.tipo === 'video';
+      const numero = k + 1 - (video ? 1 : 0);
+      if (ehVideo) {
+        palco.innerHTML = `<video controls playsinline autoplay preload="metadata" src="${esc(String(config.midiaProxy || '').replace(/\/$/, ''))}/?id=${encodeURIComponent(it.id)}"></video>`;
+        palco.querySelector('video').addEventListener('error', () => { palco.innerHTML = `<iframe src="${esc(urlPlayer(it.id))}" allow="autoplay; fullscreen" allowfullscreen></iframe>`; });
+      } else {
+        palco.innerHTML = `<img src="${esc(urlImagem(it.id, 1080))}" alt="Slide ${numero}">`;
+      }
+      m2.corpo.querySelector('[data-leg]').textContent = ehVideo ? 'Vídeo' : `Slide ${numero} de ${imagens.length}`;
+      m2.corpo.querySelector('[data-prev]').disabled = k === 0;
+      m2.corpo.querySelector('[data-next]').disabled = k === itens.length - 1;
+      m2.corpo.querySelectorAll('[data-ponto]').forEach((p) => p.classList.toggle('on', Number(p.dataset.ponto) === k));
+    };
+    m2 = abrirModal({
+      titulo: t.titulo || 'Carrossel',
+      subtitulo: 'Use as setas do teclado ou as setas da tela.',
+      largo: true,
+      corpo: `<div class="seq-v"><div class="seq-palco" data-palco></div>
+        <div class="seq-barra"><button type="button" class="ft-ib" data-prev aria-label="Slide anterior">←</button><b data-leg></b><button type="button" class="ft-ib" data-next aria-label="Próximo slide">→</button></div>
+        <div class="seq-pontos">${itens.map((it, n) => `<button type="button" class="seq-ponto" data-ponto="${n}" aria-label="${it.tipo === 'video' ? 'Vídeo' : `Slide ${n + 1 - (video ? 1 : 0)}`}"><img src="${esc(urlImagem(it.id, 160))}" alt="" loading="lazy">${it.tipo === 'video' ? `<span class="seq-pv">${ic('play')}</span>` : ''}</button>`).join('')}</div></div>`,
+      aoAbrir: () => document.addEventListener('keydown', teclas),
+      aoFechar: () => document.removeEventListener('keydown', teclas),
+    });
+    m2.corpo.querySelector('[data-prev]').addEventListener('click', () => ir(-1));
+    m2.corpo.querySelector('[data-next]').addEventListener('click', () => ir(1));
+    m2.corpo.querySelectorAll('[data-ponto]').forEach((p) => p.addEventListener('click', () => { k = Number(p.dataset.ponto); desenhar(); }));
+    desenhar();
+  };
+
   const liberarArquivos = async () => {
     const lista = privados.slice();
     if (!lista.length) return;
@@ -706,6 +771,8 @@ Qualquer dúvida, é só chamar!`;
     if (a === 'enviar-slot') return escolherNoCelular(b.dataset.slot);
     if (a === 'enviar-pendente') return enviarPendente();
     if (a === 'liberar') return liberarArquivos();
+    if (a === 'ver-seq') return abrirSequencia(Number(b.dataset.k || 0));
+    if (a === 'mover-slide') return moverSlide(Number(b.dataset.i), Number(b.dataset.d));
     if (a === 'rm-midia') {
       const i = Number(b.dataset.i);
       await mudar({ midias: (atual().midias || []).filter((_, k) => k !== i) });
