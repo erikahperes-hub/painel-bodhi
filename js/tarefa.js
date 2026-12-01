@@ -1,12 +1,12 @@
-import { store } from './store.js?v=213';
-import { esc, toast, dataBR, urlSegura, diasAte } from './util.js?v=213';
-import { ic } from './icons.js?v=213';
-import { confirmar, abrirGaveta, abrirModal } from './ui.js?v=213';
-import { ETAPAS, FORMATOS, REDES, atrasada } from './conteudo.js?v=213';
-import { idDrive, avisoLinkDrive, urlAbrir, urlBaixar, urlImagem } from './drive.js?v=213';
-import { escolherDaPasta } from './drive-escolher.js?v=213';
-import { prepararGoogle, tokenValido, entrarGoogle, pastaDestino, enviarArquivo, nomeDoArquivo, compartilharPublico } from './drive-envio.js?v=213';
-import { config } from './config.js?v=213';
+import { store } from './store.js?v=214';
+import { esc, toast, dataBR, urlSegura, diasAte } from './util.js?v=214';
+import { ic } from './icons.js?v=214';
+import { confirmar, abrirGaveta, abrirModal } from './ui.js?v=214';
+import { ETAPAS, FORMATOS, REDES, atrasada } from './conteudo.js?v=214';
+import { idDrive, avisoLinkDrive, urlAbrir, urlBaixar, urlImagem } from './drive.js?v=214';
+import { escolherDaPasta } from './drive-escolher.js?v=214';
+import { prepararGoogle, tokenValido, entrarGoogle, pastaDestino, enviarArquivo, nomeDoArquivo, compartilharPublico } from './drive-envio.js?v=214';
+import { config } from './config.js?v=214';
 
 // Ficha da tarefa de conteúdo. Pensada para o dia a dia de quem cria posts:
 //  - em cima, o caminho da tarefa (planejamento até publicado) com o próximo passo em destaque;
@@ -133,7 +133,7 @@ export function abrirTarefa(p = null, padrao = {}) {
     const miniArte = (m, k) => `<div class="ft-th" data-i="${m.i}"><img src="${esc(urlImagem(m.id, 320))}" data-id="${esc(m.id)}" alt="" loading="lazy"><span class="ft-th-t">${k + 1}</span><button type="button" class="ft-th-x" data-t="rm-midia" data-i="${m.i}" aria-label="Tirar a arte ${k + 1}">${ic('x')}</button><a class="ft-th-a" href="${esc(urlAbrir(m.id))}" target="_blank" rel="noopener noreferrer" aria-label="Abrir a arte ${k + 1} no Drive"></a></div>`;
     const slotArte = `<div class="ft-slot arte"><div class="ft-slot-ti"><b>${carrossel ? 'Slides do carrossel' : 'Arte'}</b>${imagens.length ? `<span class="ft-n">${imagens.length}</span>` : ''}</div>${imagens.length ? `<div class="ft-ths">${imagens.map(miniArte).join('')}</div>` : `<p class="ft-slot-d">${carrossel ? 'Um arquivo por slide, na ordem em que o cliente vai ver.' : 'A imagem do post.'}</p>`}</div>`;
     const partes = vertical ? `${slotVideo}${slotCapa}${imagens.length ? slotArte : ''}` : `${video ? slotVideo : ''}${slotArte}`;
-    const caixaLinks = `<div class="ft-colar"><textarea data-colar rows="2" placeholder="Cole aqui o link do Drive (vídeo, capa ou arte). Pode colar vários, um em cada linha." aria-label="Links do Drive" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><button type="button" class="btn pri sm" data-t="add-links">Adicionar</button></div>`;
+    const caixaLinks = `<div class="ft-colar"><textarea data-colar rows="2" placeholder="Cole aqui o link do Drive: de um arquivo, de vários (um por linha) ou de uma pasta com os slides." aria-label="Links do Drive" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><button type="button" class="btn pri sm" data-t="add-links">Adicionar</button></div>`;
     return `${caixaLinks}<div class="ft-slots">${partes}</div>
       <div class="ft-envio-st" data-envio-st aria-live="polite"></div>
       <div data-acesso aria-live="polite"></div>
@@ -517,37 +517,61 @@ export function abrirTarefa(p = null, padrao = {}) {
     pintarArquivos();
   };
 
-  // Cola um ou vários links do Drive. O painel descobre sozinho o que é cada arquivo: vídeo vai para Vídeo; imagem vira Capa
-  // (reels e story, se ainda não tem) ou Arte/slide.
-  const tipoDoArquivo = async (arq) => {
+  // Cola um ou vários links do Drive, de arquivos ou de PASTA. O painel descobre sozinho o que é cada arquivo:
+  // vídeo vai para Vídeo; imagem com "capa" no nome (ou a primeira, em reels e story) vira Capa; o resto vira Arte/slides,
+  // na ordem do nome (01, 02, 03...). Num carrossel basta colar o link da pasta com os slides.
+  const API_DRIVE = 'https://www.googleapis.com/drive/v3/files';
+  const chaveDrive = () => encodeURIComponent(config.driveKey);
+  const idPastaDrive = (txt) => { try { const u = new URL(String(txt).trim()); return /(^|\.)google\.com$/.test(u.hostname) ? (u.pathname.match(/\/folders\/([\w-]{20,})/) || [])[1] || '' : ''; } catch { return ''; } };
+  const tipoPorMime = (mt) => (String(mt || '').startsWith('video/') ? 'video' : String(mt || '').startsWith('image/') ? 'imagem' : '');
+  const infoDoArquivo = async (arq) => {
     try {
-      const r = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(arq)}?fields=mimeType&supportsAllDrives=true&key=${encodeURIComponent(config.driveKey)}`);
-      if (r.ok) { const mt = String((await r.json()).mimeType || ''); return mt.startsWith('video/') ? 'video' : mt.startsWith('image/') ? 'imagem' : ''; }
+      const r = await fetch(`${API_DRIVE}/${encodeURIComponent(arq)}?fields=name,mimeType&supportsAllDrives=true&key=${chaveDrive()}`);
+      if (r.ok) { const j = await r.json(); return { id: arq, nome: j.name || '', tipo: tipoPorMime(j.mimeType) }; }
     } catch { /* sem internet ou arquivo privado: cai no palpite abaixo */ }
-    return '';
+    return { id: arq, nome: '', tipo: '' };
   };
+  const arquivosDaPasta = async (pasta) => {
+    const q1 = encodeURIComponent(`'${pasta}' in parents and trashed=false`);
+    const r = await fetch(`${API_DRIVE}?q=${q1}&fields=files(id,name,mimeType)&pageSize=100&supportsAllDrives=true&includeItemsFromAllDrives=true&key=${chaveDrive()}`);
+    if (!r.ok) throw new Error('Não consegui ler essa pasta. Confira se ela está aberta por link (Compartilhar > Qualquer pessoa com o link).');
+    const lista = ((await r.json()).files || []).map((f) => ({ id: f.id, nome: f.name || '', tipo: tipoPorMime(f.mimeType) })).filter((f) => f.tipo);
+    if (!lista.length) throw new Error('Não achei vídeo nem imagem nessa pasta.');
+    return lista;
+  };
+  const ordemNome = (a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { numeric: true });
   const adicionarLinks = async () => {
     const campo = q('[data-colar]');
     const partes = (campo?.value || '').split(/[\s,;]+/).map((x) => x.trim()).filter(Boolean);
     if (!partes.length) { campo?.focus(); return; }
-    const ids = [];
-    for (const p of partes) { const fid = idDrive(p); if (!fid) { toast(avisoLinkDrive(p), true); return; } if (!ids.includes(fid)) ids.push(fid); }
     const botaoAdd = q('[data-t="add-links"]'); if (botaoAdd) botaoAdd.disabled = true;
-    const tipos = await Promise.all(ids.map(tipoDoArquivo));
-    let t = atual();
-    const vertical = t.formato === 'reels' || t.formato === 'story';
-    let capa = t.capa || '';
-    let midias = [...(t.midias || [])];
-    ids.forEach((fid, k) => {
-      let tipo = tipos[k];
-      if (!tipo) tipo = vertical ? (midias.some((m) => m.tipo === 'video') ? 'imagem' : 'video') : 'imagem'; // arquivo privado: palpite pela ordem
-      if (tipo === 'video') midias = [{ tipo: 'video', id: fid }, ...midias.filter((m) => m.tipo !== 'video')];
-      else if (vertical && !capa) capa = fid;
-      else midias = [...midias, { tipo: 'imagem', id: fid }];
-    });
-    await mudar({ capa, midias });
-    pintarArquivos();
-    toast(ids.length > 1 ? `${ids.length} arquivos anexados` : 'Arquivo anexado');
+    const religar = () => { const b = q('[data-t="add-links"]'); if (b) b.disabled = false; };
+    try {
+      const itens = [];
+      for (const p of partes) {
+        const pasta = idPastaDrive(p);
+        if (pasta) { itens.push(...(await arquivosDaPasta(pasta)).sort(ordemNome)); continue; }
+        const fid = idDrive(p);
+        if (!fid) { toast(avisoLinkDrive(p), true); religar(); return; }
+        itens.push(await infoDoArquivo(fid));
+      }
+      const vistos = new Set(); const unicos = itens.filter((x) => !vistos.has(x.id) && vistos.add(x.id));
+      const t = atual();
+      const vertical = t.formato === 'reels' || t.formato === 'story';
+      let capa = t.capa || '';
+      let midias = [...(t.midias || [])];
+      for (const it of unicos) {
+        let tipo = it.tipo;
+        if (!tipo) tipo = vertical ? (midias.some((m) => m.tipo === 'video') ? 'imagem' : 'video') : 'imagem'; // arquivo privado: palpite pela ordem
+        const ehCapa = tipo === 'imagem' && /capa/i.test(it.nome);
+        if (tipo === 'video') midias = [{ tipo: 'video', id: it.id }, ...midias.filter((m) => m.tipo !== 'video')];
+        else if (ehCapa || (vertical && !capa && !unicos.some((x) => x !== it && x.tipo === 'imagem' && /capa/i.test(x.nome)))) capa = it.id;
+        else midias = [...midias, { tipo: 'imagem', id: it.id }];
+      }
+      await mudar({ capa, midias });
+      pintarArquivos();
+      toast(unicos.length > 1 ? `${unicos.length} arquivos anexados` : 'Arquivo anexado');
+    } catch (e) { religar(); toast(e.message || 'Não consegui anexar.', true); }
   };
 
   const enviarComentario = async () => {
