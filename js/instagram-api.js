@@ -1,5 +1,5 @@
-import { store } from './store.js?v=218';
-import { config } from './config.js?v=218';
+import { store } from './store.js?v=219';
+import { config } from './config.js?v=219';
 
 // Conversa com a função "instagram" do Supabase. Os tokens dos clientes ficam só no servidor (tabela ig_conexoes);
 // aqui o painel nunca vê token nenhum, só pede o link de autorização, manda sincronizar e lê quem está conectado.

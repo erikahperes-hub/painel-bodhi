@@ -1,6 +1,6 @@
-import { esc, toast, reduzirImagem, urlSegura } from './util.js?v=218';
-import { ic } from './icons.js?v=218';
-import { idDrive, avisoLinkDrive, urlAbrir } from './drive.js?v=218';
+import { esc, toast, reduzirImagem, urlSegura } from './util.js?v=219';
+import { ic } from './icons.js?v=219';
+import { idDrive, avisoLinkDrive, urlAbrir } from './drive.js?v=219';
 
 let pilha = [];
 
