@@ -1,7 +1,7 @@
-import { store } from './store.js?v=225';
-import { sum, diasAte, diasTxt, dataBR } from './util.js?v=225';
-import { atrasada } from './conteudo.js?v=225';
-import { igApi } from './instagram-api.js?v=225';
+import { store } from './store.js?v=226';
+import { sum, diasAte, diasTxt, dataBR } from './util.js?v=226';
+import { atrasada } from './conteudo.js?v=226';
+import { igApi } from './instagram-api.js?v=226';
 
 export function faixaProposta(p) {
   const valores = (p.pacotes || []).map((x) => Number(x.preco) || 0).filter((v) => v > 0);
@@ -31,13 +31,14 @@ export function lancamentosDoMes(ym) {
 // Nele a receita é o que entrou de verdade, e não as mensalidades dos contratos de hoje.
 export const ehDoExtrato = (l) => l.origem === 'extrato';
 
-export function resumoMes(ym) {
+export function resumoMes(ym, { estimar = true } = {}) {
   const hoje = mesDe(new Date().toISOString());
   const clientes = store.todos('cliente');
   const lancs = lancamentosDoMes(ym);
   const realizado = lancs.some(ehDoExtrato);
   // Meses futuros contam só clientes ativos; o mês atual e os passados incluem quem está encerrando.
-  const fixos = realizado ? [] : clientes.filter((c) => !c.interno && c.mensalidade && (c.status === 'ativo' || (c.status === 'encerrando' && ym <= hoje)));
+  // Com estimar=false (panorama de meses que já passaram), mês sem extrato não inventa mensalidades.
+  const fixos = realizado || !estimar ? [] : clientes.filter((c) => !c.interno && c.mensalidade && (c.status === 'ativo' || (c.status === 'encerrando' && ym <= hoje)));
   const receitasExtras = lancs.filter((l) => l.tipo === 'receita');
   const despesas = lancs.filter((l) => l.tipo === 'despesa');
   const retiradas = sum(lancs.filter((l) => l.tipo === 'retirada').map((l) => l.valor));
@@ -88,7 +89,10 @@ export function panoramaAno(ano) {
   for (let m = 1; m <= 12; m++) {
     const ym = `${ano}-${String(m).padStart(2, '0')}`;
     if (ym > hoje) break;
-    meses.push(resumoMes(ym));
+    // Só o mês atual é estimado pelas mensalidades; meses passados sem extrato ficam como "sem extrato".
+    const r = resumoMes(ym, { estimar: ym === hoje });
+    r.semDados = !r.realizado && ym < hoje;
+    meses.push(r);
   }
   const total = (k) => sum(meses.map((r) => r[k]));
   const categorias = {};

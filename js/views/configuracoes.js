@@ -1,7 +1,7 @@
-import { store } from '../store.js?v=225';
-import { esc, toast, baixar, hojeISO } from '../util.js?v=225';
-import { ic } from '../icons.js?v=225';
-import { formulario, confirmar } from '../ui.js?v=225';
+import { store } from '../store.js?v=226';
+import { esc, toast, baixar, hojeISO } from '../util.js?v=226';
+import { ic } from '../icons.js?v=226';
+import { formulario, confirmar } from '../ui.js?v=226';
 
 export default {
   titulo: () => 'Configurações',

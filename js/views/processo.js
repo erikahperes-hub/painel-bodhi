@@ -1,7 +1,7 @@
-import { store } from '../store.js?v=225';
-import { esc, toast } from '../util.js?v=225';
-import { ic, flor } from '../icons.js?v=225';
-import { formulario, confirmar } from '../ui.js?v=225';
+import { store } from '../store.js?v=226';
+import { esc, toast } from '../util.js?v=226';
+import { ic, flor } from '../icons.js?v=226';
+import { formulario, confirmar } from '../ui.js?v=226';
 
 const p = (titulo, detalhes = []) => ({ titulo, detalhes });
 
