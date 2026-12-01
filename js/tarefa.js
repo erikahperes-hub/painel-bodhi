@@ -1,12 +1,12 @@
-import { store } from './store.js?v=219';
-import { esc, toast, dataBR, urlSegura, diasAte } from './util.js?v=219';
-import { ic } from './icons.js?v=219';
-import { confirmar, abrirGaveta, abrirModal } from './ui.js?v=219';
-import { ETAPAS, FORMATOS, REDES, atrasada } from './conteudo.js?v=219';
-import { idDrive, avisoLinkDrive, urlAbrir, urlBaixar, urlImagem, urlPlayer } from './drive.js?v=219';
-import { escolherDaPasta } from './drive-escolher.js?v=219';
-import { prepararGoogle, tokenValido, entrarGoogle, pastaDestino, enviarArquivo, nomeDoArquivo, compartilharPublico } from './drive-envio.js?v=219';
-import { config } from './config.js?v=219';
+import { store } from './store.js?v=220';
+import { esc, toast, dataBR, urlSegura, diasAte } from './util.js?v=220';
+import { ic } from './icons.js?v=220';
+import { confirmar, abrirGaveta, abrirModal } from './ui.js?v=220';
+import { ETAPAS, FORMATOS, REDES, atrasada } from './conteudo.js?v=220';
+import { idDrive, avisoLinkDrive, urlAbrir, urlBaixar, urlImagem, urlPlayer } from './drive.js?v=220';
+import { escolherDaPasta } from './drive-escolher.js?v=220';
+import { prepararGoogle, tokenValido, entrarGoogle, pastaDestino, enviarArquivo, nomeDoArquivo, compartilharPublico } from './drive-envio.js?v=220';
+import { config } from './config.js?v=220';
 
 // Ficha da tarefa de conteúdo. Pensada para o dia a dia de quem cria posts:
 //  - em cima, o caminho da tarefa (planejamento até publicado) com o próximo passo em destaque;
@@ -357,6 +357,7 @@ export function abrirTarefa(p = null, padrao = {}) {
       : '';
   }
   // Carrossel: mudar a ordem dos slides (só entre imagens; o vídeo fica à parte).
+  const t_carrossel = () => atual().formato === 'carrossel';
   const moverSlide = async (i, d) => {
     const ms = [...(atual().midias || [])];
     const posicoes = ms.map((m, k) => (m.tipo !== 'video' ? k : -1)).filter((k) => k >= 0);
@@ -769,7 +770,10 @@ Qualquer dúvida, é só chamar!`;
     }
     if (a === 'add-links') return adicionarLinks();
     if (a === 'slot') return escolherArquivo(b.dataset.slot);
-    if (a === 'rm-capa') { await mudar({ capa: '' }, 'tirou a capa'); pintarArquivos(); return; }
+    if (a === 'rm-capa') {
+      if (!(await confirmar('Excluir a capa desta tarefa? O arquivo continua no Drive, só sai da tarefa.', 'Excluir', true))) return;
+      await mudar({ capa: '' }, 'tirou a capa'); pintarArquivos(); return;
+    }
     if (a === 'anexar') return q('[data-anexo-in]')?.click();
     if (a === 'abrir-anexo') return abrirAnexo(b.dataset.id);
     if (a === 'rm-anexo') return removerAnexo(b.dataset.id);
@@ -780,6 +784,9 @@ Qualquer dúvida, é só chamar!`;
     if (a === 'mover-slide') return moverSlide(Number(b.dataset.i), Number(b.dataset.d));
     if (a === 'rm-midia') {
       const i = Number(b.dataset.i);
+      const alvo = (atual().midias || [])[i];
+      const nome = alvo?.tipo === 'video' ? 'o vídeo' : t_carrossel() ? 'este slide' : 'esta arte';
+      if (!(await confirmar(`Excluir ${nome} desta tarefa? O arquivo continua no Drive, só sai da tarefa.`, 'Excluir', true))) return;
       await mudar({ midias: (atual().midias || []).filter((_, k) => k !== i) });
       pintarArquivos();
       return;
