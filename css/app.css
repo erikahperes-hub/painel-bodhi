@@ -1570,11 +1570,9 @@ html[data-modo="noturno"] .chip.collab,html[data-modo="noturno"] .cal-collab{bac
 .ft-fi-x{position:absolute;top:6px;right:6px;z-index:2;width:26px;height:26px;border-radius:50%;border:0;background:rgba(255,252,246,.95);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 1px 4px rgba(0,0,0,.18)}
 .ft-fi-x svg{width:12px;height:12px}
 .ft-fi-x:hover{background:var(--coral-s);color:#8E2F2F}
-/* Calendário: tarefa em aberto bem visível (fundo mais forte, letra mais escura); concluída apagada, cinza e riscada */
+/* Calendário: tarefa em aberto bem visível (fundo mais forte, letra mais escura); a concluída continua apagada como antes */
 .cal-p.fm-reels{background:#B4D1E1;color:#042A3B}
 .cal-p.fm-carrossel{background:#A6E2C9;color:#08432F}
 .cal-p.fm-story{background:#CDCFD1;color:#17191B}
 .cal-p.fm-feed{background:#EFD48A;color:#53390A}
 .cal-p small{opacity:.9}
-.cal-p.feita{opacity:.5;filter:grayscale(.7)}
-.cal-p.feita b{text-decoration:line-through;text-decoration-thickness:1px}

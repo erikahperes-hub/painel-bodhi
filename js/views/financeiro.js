@@ -1,9 +1,9 @@
-import { store } from '../store.js?v=220';
-import { metricas, resumoMes } from '../calc.js?v=220';
-import { brl, esc, dataBR, toast, hojeISO, mesNome } from '../util.js?v=220';
-import { ic, flor } from '../icons.js?v=220';
-import { asaas } from '../asaas.js?v=220';
-import { formulario } from '../ui.js?v=220';
+import { store } from '../store.js?v=221';
+import { metricas, resumoMes } from '../calc.js?v=221';
+import { brl, esc, dataBR, toast, hojeISO, mesNome } from '../util.js?v=221';
+import { ic, flor } from '../icons.js?v=221';
+import { asaas } from '../asaas.js?v=221';
+import { formulario } from '../ui.js?v=221';
 
 const CORES = ['#073F56', '#23BB84', '#E96A6A', '#292B2D'];
 const STATUS_PAG = { pago: ['ok', 'Pago'], pendente: ['info', 'Pendente'], atrasado: ['warn', 'Atrasado'], outro: ['mute', 'Outro'] };

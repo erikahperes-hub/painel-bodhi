@@ -152,7 +152,7 @@ A aba **Conteúdo** tem duas visões: **Status** (quadro por etapa) e **Calendá
 
 **Arrastar tarefa no calendário e no quadro (correção de 30/11/2026):** a tela se redesenha a cada mudança, e cada redesenho somava mais um "ouvinte" de arrastar. Depois de algum tempo aberta, uma única soltura salvava e mostrava o aviso várias vezes (o aviso piscava). Agora o arrastar é ligado uma vez só (`ligarArrastar` em `js/views/conteudo.js`, protegido por `data-arrastar-ligado`). Qualquer ouvinte novo em `montar(el)` precisa do mesmo cuidado.
 
-**Calendário, cores (01/12/2026):** tarefa em aberto tem fundo forte e letra escura na cor do formato (reels azul, carrossel verde, story cinza, estático amarelo). Tarefa concluída fica apagada, em cinza e com o título riscado, para nunca parecer que está em aberto.
+**Calendário, cores (01/12/2026):** tarefa em aberto tem fundo forte e letra escura na cor do formato (reels azul, carrossel verde, story cinza, estático amarelo). Tarefa concluída continua apagada (meia transparência), sem riscar o título.
 
 **Excluir arquivo da tarefa (01/12/2026):** excluir a capa, o vídeo ou um slide pergunta antes ("Tem certeza?") e só tira da tarefa depois de confirmar. O arquivo nunca é apagado do Drive.
 
