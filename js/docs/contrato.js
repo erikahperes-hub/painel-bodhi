@@ -1,8 +1,8 @@
-import { store } from '../store.js?v=217';
-import { logo } from '../logo.js?v=217';
-import { esc, brl, extenso, dataBR, dataExtenso, parseData } from '../util.js?v=217';
-import { documento, abrirDocumento } from './base.js?v=217';
-import { CLAUSULAS_PADRAO, PREAMBULO_PADRAO } from './modeloContrato.js?v=217';
+import { store } from '../store.js?v=218';
+import { logo } from '../logo.js?v=218';
+import { esc, brl, extenso, dataBR, dataExtenso, parseData } from '../util.js?v=218';
+import { documento, abrirDocumento } from './base.js?v=218';
+import { CLAUSULAS_PADRAO, PREAMBULO_PADRAO } from './modeloContrato.js?v=218';
 
 const CSS = `
 @page{size:A4;margin:20mm 20mm 22mm}

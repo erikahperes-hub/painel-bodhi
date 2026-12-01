@@ -1,7 +1,7 @@
-import { store } from './store.js?v=217';
-import { esc, norm, slug, toast, dataBR } from './util.js?v=217';
-import { ic, flor } from './icons.js?v=217';
-import { confirmar } from './ui.js?v=217';
+import { store } from './store.js?v=218';
+import { esc, norm, slug, toast, dataBR } from './util.js?v=218';
+import { ic, flor } from './icons.js?v=218';
+import { confirmar } from './ui.js?v=218';
 
 // Histórico do Asana: tarefas antigas guardadas à parte (tipo "historico" no banco). Elas NÃO entram na carga normal do painel
 // (store.recarregar as ignora); só são buscadas quando alguém abre o Histórico de um cliente.

@@ -1565,3 +1565,8 @@ html[data-modo="noturno"] .chip.collab,html[data-modo="noturno"] .cal-collab{bac
 @media (max-width:700px){.ft-fi{width:96px}.seq-palco{min-height:40vh}}
 .seq-rot{position:absolute;left:0;right:0;bottom:0;padding:3px 0;background:rgba(7,63,86,.85);color:var(--creme);font:700 10.5px var(--ui);text-align:center}
 .seq-ponto:has(.seq-rot){width:64px}
+/* Fita do carrossel: sem setas; só um x pequeno no canto de cada slide */
+.ft-fi{position:relative}
+.ft-fi-x{position:absolute;top:6px;right:6px;z-index:2;width:26px;height:26px;border-radius:50%;border:0;background:rgba(255,252,246,.95);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.ft-fi-x svg{width:12px;height:12px}
+.ft-fi-x:hover{background:var(--coral-s);color:#8E2F2F}

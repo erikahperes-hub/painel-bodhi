@@ -1,12 +1,12 @@
-import { store } from './store.js?v=217';
-import { esc, toast, dataBR, urlSegura, diasAte } from './util.js?v=217';
-import { ic } from './icons.js?v=217';
-import { confirmar, abrirGaveta, abrirModal } from './ui.js?v=217';
-import { ETAPAS, FORMATOS, REDES, atrasada } from './conteudo.js?v=217';
-import { idDrive, avisoLinkDrive, urlAbrir, urlBaixar, urlImagem, urlPlayer } from './drive.js?v=217';
-import { escolherDaPasta } from './drive-escolher.js?v=217';
-import { prepararGoogle, tokenValido, entrarGoogle, pastaDestino, enviarArquivo, nomeDoArquivo, compartilharPublico } from './drive-envio.js?v=217';
-import { config } from './config.js?v=217';
+import { store } from './store.js?v=218';
+import { esc, toast, dataBR, urlSegura, diasAte } from './util.js?v=218';
+import { ic } from './icons.js?v=218';
+import { confirmar, abrirGaveta, abrirModal } from './ui.js?v=218';
+import { ETAPAS, FORMATOS, REDES, atrasada } from './conteudo.js?v=218';
+import { idDrive, avisoLinkDrive, urlAbrir, urlBaixar, urlImagem, urlPlayer } from './drive.js?v=218';
+import { escolherDaPasta } from './drive-escolher.js?v=218';
+import { prepararGoogle, tokenValido, entrarGoogle, pastaDestino, enviarArquivo, nomeDoArquivo, compartilharPublico } from './drive-envio.js?v=218';
+import { config } from './config.js?v=218';
 
 // Ficha da tarefa de conteúdo. Pensada para o dia a dia de quem cria posts:
 //  - em cima, o caminho da tarefa (planejamento até publicado) com o próximo passo em destaque;
@@ -139,7 +139,7 @@ export function abrirTarefa(p = null, padrao = {}) {
       const img = m.tipo !== 'video';
       const pos = img ? imagens.findIndex((x) => x.i === m.i) : -1;
       const rotulo = img ? `Slide ${pos + 1}` : 'Vídeo';
-      return `<div class="ft-fi"><button type="button" class="ft-fi-img" data-t="ver-seq" data-k="${k}" aria-label="Ver ${rotulo.toLowerCase()} em tamanho grande"><img src="${esc(urlImagem(m.id, 320))}" data-id="${esc(m.id)}" alt="" loading="lazy"><span class="ft-th-t">${img ? pos + 1 : `${ic('play')}Vídeo`}</span></button><div class="ft-fi-b">${img ? `<button type="button" class="ft-ib mini" data-t="mover-slide" data-i="${m.i}" data-d="-1" ${pos === 0 ? 'disabled' : ''} title="Mover para antes" aria-label="Mover ${rotulo.toLowerCase()} para antes">←</button><button type="button" class="ft-ib mini" data-t="mover-slide" data-i="${m.i}" data-d="1" ${pos === imagens.length - 1 ? 'disabled' : ''} title="Mover para depois" aria-label="Mover ${rotulo.toLowerCase()} para depois">→</button>` : ''}<button type="button" class="ft-ib mini ft-ib-x" data-t="rm-midia" data-i="${m.i}" title="Excluir da tarefa (o arquivo continua no Drive)" aria-label="Excluir ${rotulo.toLowerCase()} da tarefa">${ic('trash')}</button></div></div>`;
+      return `<div class="ft-fi"><button type="button" class="ft-fi-img" data-t="ver-seq" data-k="${k}" aria-label="Ver ${rotulo.toLowerCase()} em tamanho grande"><img src="${esc(urlImagem(m.id, 320))}" data-id="${esc(m.id)}" alt="" loading="lazy"><span class="ft-th-t">${img ? pos + 1 : `${ic('play')}Vídeo`}</span></button><button type="button" class="ft-fi-x" data-t="rm-midia" data-i="${m.i}" title="Tirar da tarefa (o arquivo continua no Drive)" aria-label="Tirar ${rotulo.toLowerCase()} da tarefa">${ic('x')}</button></div>`;
     };
     const sequencia = `<div class="ft-slot arte seq"><div class="ft-slot-ti"><b>Sequência do carrossel</b>${itensSeq.length ? `<span class="ft-n">${itensSeq.length}</span><span class="ft-slot-a ft-slot-ml"><button type="button" class="ft-slot-b pri" data-t="ver-seq" data-k="0">${ic('play')}Ver em tela cheia</button></span>` : ''}</div>${itensSeq.length ? `<div class="ft-fita">${itensSeq.map(celula).join('')}</div>` : '<p class="ft-slot-d">Um arquivo por slide, na ordem em que o cliente vai ver. Cole o link da pasta com os slides.</p>'}</div>`;
     const partes = carrossel ? sequencia : vertical ? `${slotVideo}${slotCapa}${imagens.length ? slotArte : ''}` : `${video ? slotVideo : ''}${slotArte}`;
