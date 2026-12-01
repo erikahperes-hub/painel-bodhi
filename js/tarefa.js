@@ -1,12 +1,12 @@
-import { store } from './store.js?v=211';
-import { esc, toast, dataBR, urlSegura, diasAte } from './util.js?v=211';
-import { ic } from './icons.js?v=211';
-import { confirmar, abrirGaveta, abrirModal } from './ui.js?v=211';
-import { ETAPAS, FORMATOS, REDES, atrasada } from './conteudo.js?v=211';
-import { idDrive, avisoLinkDrive, urlAbrir, urlBaixar, urlImagem } from './drive.js?v=211';
-import { escolherDaPasta } from './drive-escolher.js?v=211';
-import { prepararGoogle, tokenValido, entrarGoogle, pastaDestino, enviarArquivo, nomeDoArquivo, compartilharPublico } from './drive-envio.js?v=211';
-import { config } from './config.js?v=211';
+import { store } from './store.js?v=212';
+import { esc, toast, dataBR, urlSegura, diasAte } from './util.js?v=212';
+import { ic } from './icons.js?v=212';
+import { confirmar, abrirGaveta, abrirModal } from './ui.js?v=212';
+import { ETAPAS, FORMATOS, REDES, atrasada } from './conteudo.js?v=212';
+import { idDrive, avisoLinkDrive, urlAbrir, urlBaixar, urlImagem } from './drive.js?v=212';
+import { escolherDaPasta } from './drive-escolher.js?v=212';
+import { prepararGoogle, tokenValido, entrarGoogle, pastaDestino, enviarArquivo, nomeDoArquivo, compartilharPublico } from './drive-envio.js?v=212';
+import { config } from './config.js?v=212';
 
 // Ficha da tarefa de conteúdo. Pensada para o dia a dia de quem cria posts:
 //  - em cima, o caminho da tarefa (planejamento até publicado) com o próximo passo em destaque;
@@ -206,7 +206,7 @@ export function abrirTarefa(p = null, padrao = {}) {
   };
 
   // Arte e arquivos num lugar só (lado direito): prévia do post, miniaturas, campo para adicionar e opções extras.
-  const arte = (t) => `<section class="ft-arte"><h3>Arquivos</h3><div data-arquivos>${arquivos(t)}</div><details class="ft-mais ft-vprev"><summary>Ver como fica no feed</summary><div data-previa>${previa(t)}</div></details>
+  const arte = (t) => `<section class="ft-arte"><h3>Arquivos</h3><div data-arquivos>${arquivos(t)}</div>
     <details class="ft-mais"><summary>Mais opções</summary>
       <label class="ft-lbl" for="ft_link">Arquivo editável (só a equipe vê)</label><input id="ft_link" data-campo="link" value="${esc(t.link || '')}" placeholder="Canva, Drive ou onde estiver">
       <label class="ft-lbl" for="ft_video">Vídeo no Drive (só a equipe vê)</label><input id="ft_video" data-campo="videoDrive" value="${esc(t.videoDrive || '')}" placeholder="Link do vídeo no Drive">
@@ -315,9 +315,9 @@ export function abrirTarefa(p = null, padrao = {}) {
     q('[data-ed]').innerHTML = editor(t);
     q('.ft-jor').outerHTML = jornada(t);
   };
-  const pintarLado = () => { q('[data-previa]').innerHTML = previa(atual()); q('[data-detalhes]').innerHTML = detalhes(atual()); pintarTopo(); };
+  const pintarLado = () => { q('[data-previa]')?.replaceChildren?.(); q('[data-detalhes]').innerHTML = detalhes(atual()); pintarTopo(); };
   const pintarConversa = () => { const el = q('[data-conversa]'); if (el) el.innerHTML = id ? conversa(atual()) : ''; };
-  const pintarArquivos = () => { q('[data-arquivos]').innerHTML = arquivos(atual()); q('[data-previa]').innerHTML = previa(atual()); verificarAcesso(); };
+  const pintarArquivos = () => { q('[data-arquivos]').innerHTML = arquivos(atual()); q('[data-previa]')?.replaceChildren?.(); verificarAcesso(); };
 
   // Arquivo privado no Drive = o cliente e a prévia não conseguem abrir (era a causa de "não visualiza"). Aqui o painel avisa
   // e oferece liberar com um toque. Só vale para arquivos que ficaram fora da pasta Aprovação, que já é aberta por link.
@@ -380,7 +380,7 @@ export function abrirTarefa(p = null, padrao = {}) {
     if (nome === 'capa') { v = v.trim(); if (v && !idDrive(v)) { indicar('Capa: ' + avisoLinkDrive(v), false); return; } v = idDrive(v); }
     if (nome === 'igLink' || nome === 'videoDrive') { v = v.trim(); if (v && !urlSegura(v)) { indicar('O link precisa começar com http:// ou https://', false); return; } v = urlSegura(v); }
     if (nome === 'titulo' && id && !v) { indicar('Dê um título à tarefa', false); return; }
-    return mudar({ [nome]: v }).then(() => { if (nome === 'capa' || nome === 'legenda') q('[data-previa]').innerHTML = previa(atual()); });
+    return mudar({ [nome]: v }).then(() => { if (nome === 'capa' || nome === 'legenda') q('[data-previa]')?.replaceChildren?.(); });
   };
 
   const criar = async () => {
@@ -740,7 +740,7 @@ Qualquer dúvida, é só chamar!`;
     const campo = el.dataset.campo;
     if (campo === 'legenda') { const c = q('[data-cont]'); if (c) { c.textContent = contar(el.value); c.classList.toggle('estourou', el.value.length > LIMITE_LEGENDA); } }
     if (!campo || ['clienteId', 'publicar', 'planejamento'].includes(campo)) return;
-    if (!id) { rascunho = { ...rascunho, [campo]: el.value }; if (campo === 'legenda') q('[data-previa]').innerHTML = previa(atual()); return; }
+    if (!id) { rascunho = { ...rascunho, [campo]: el.value }; if (campo === 'legenda') q('[data-previa]')?.replaceChildren?.(); return; }
     salvarDepois(el);
   });
   g.el.addEventListener('change', async (e) => {
