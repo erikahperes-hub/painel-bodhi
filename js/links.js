@@ -1,8 +1,8 @@
-import { config } from './config.js?v=212';
-import { logo } from './logo.js?v=212';
-import { esc } from './util.js?v=212';
-import { flor } from './icons.js?v=212';
-import { pagina, conversa, indicacoes } from './links-dados.js?v=212';
+import { config } from './config.js?v=213';
+import { logo } from './logo.js?v=213';
+import { esc } from './util.js?v=213';
+import { flor } from './icons.js?v=213';
+import { pagina, conversa, indicacoes } from './links-dados.js?v=213';
 
 // Link na bio público (sem login). Só GRAVA no banco, por duas funções (supabase/linkbio.sql):
 // linkbio_clique (conta cliques) e linkbio_lead (contato vira lead no painel). Nunca lê nada.

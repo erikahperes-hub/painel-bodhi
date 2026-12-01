@@ -1534,3 +1534,9 @@ html[data-modo="noturno"] .chip.collab,html[data-modo="noturno"] .cal-collab{bac
   .card-h .actions .fl-wrap .btn{flex:1 1 auto;width:100%}
   .card-h .actions>.btn:not(.pri){flex:1 1 calc(50% - 6px)}
 }
+/* Botões de ícone dos quadros Vídeo e Capa: abrir, baixar e tirar */
+.ft-slot-a{gap:8px}
+.ft-ib{width:38px;height:38px;border:0;border-radius:50%;display:inline-grid;place-items:center;background:var(--graf-s);color:var(--ink);cursor:pointer;text-decoration:none;padding:0}
+.ft-ib svg{width:17px;height:17px}
+.ft-ib:hover{background:var(--pet-s);color:var(--petroleo)}
+.ft-ib-x:hover{background:var(--coral-s);color:#8E2F2F}

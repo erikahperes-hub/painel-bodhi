@@ -1,12 +1,12 @@
-import { store } from './store.js?v=212';
-import { esc, toast, dataBR, urlSegura, diasAte } from './util.js?v=212';
-import { ic } from './icons.js?v=212';
-import { confirmar, abrirGaveta, abrirModal } from './ui.js?v=212';
-import { ETAPAS, FORMATOS, REDES, atrasada } from './conteudo.js?v=212';
-import { idDrive, avisoLinkDrive, urlAbrir, urlBaixar, urlImagem } from './drive.js?v=212';
-import { escolherDaPasta } from './drive-escolher.js?v=212';
-import { prepararGoogle, tokenValido, entrarGoogle, pastaDestino, enviarArquivo, nomeDoArquivo, compartilharPublico } from './drive-envio.js?v=212';
-import { config } from './config.js?v=212';
+import { store } from './store.js?v=213';
+import { esc, toast, dataBR, urlSegura, diasAte } from './util.js?v=213';
+import { ic } from './icons.js?v=213';
+import { confirmar, abrirGaveta, abrirModal } from './ui.js?v=213';
+import { ETAPAS, FORMATOS, REDES, atrasada } from './conteudo.js?v=213';
+import { idDrive, avisoLinkDrive, urlAbrir, urlBaixar, urlImagem } from './drive.js?v=213';
+import { escolherDaPasta } from './drive-escolher.js?v=213';
+import { prepararGoogle, tokenValido, entrarGoogle, pastaDestino, enviarArquivo, nomeDoArquivo, compartilharPublico } from './drive-envio.js?v=213';
+import { config } from './config.js?v=213';
 
 // Ficha da tarefa de conteúdo. Pensada para o dia a dia de quem cria posts:
 //  - em cima, o caminho da tarefa (planejamento até publicado) com o próximo passo em destaque;
@@ -119,15 +119,16 @@ export function abrirTarefa(p = null, padrao = {}) {
     const vertical = t.formato === 'reels' || t.formato === 'story';
     const carrossel = t.formato === 'carrossel';
     const botao = (acao, rot, extra = '') => `<button type="button" class="ft-slot-b" data-t="${acao}" ${extra}>${rot}</button>`;
-    const abrir = (id) => `<a class="ft-slot-b" href="${esc(urlAbrir(id))}" target="_blank" rel="noopener noreferrer">Abrir</a>`;
-    const baixar = (id) => `<a class="ft-slot-b" href="${esc(urlBaixar(id))}" target="_blank" rel="noopener noreferrer">Baixar</a>`;
+    const abrir = (id, icone = 'play') => `<a class="ft-ib" href="${esc(urlAbrir(id))}" target="_blank" rel="noopener noreferrer" title="Visualizar" aria-label="Visualizar">${ic(icone)}</a>`;
+    const baixar = (id) => `<a class="ft-ib" href="${esc(urlBaixar(id))}" target="_blank" rel="noopener noreferrer" title="Baixar" aria-label="Baixar">${ic('download')}</a>`;
+    const tirar = (acao, quem, extra = '') => `<button type="button" class="ft-ib ft-ib-x" data-t="${acao}" ${extra} title="Excluir da tarefa (o arquivo continua no Drive)" aria-label="Excluir ${quem} da tarefa">${ic('trash')}</button>`;
     const vazio = (slot, icone, rot) => `<div class="ft-slot vazio">${ic(icone)}<span class="ft-slot-c"><b>${rot}</b><span>Ainda não anexado</span></span></div>`;
     const cheio = (id, rot, sobre, acoes) => `<div class="ft-slot cheio"><div class="ft-slot-img"><img src="${esc(urlImagem(id, 240))}" data-id="${esc(id)}" alt="" loading="lazy">${sobre}</div><div class="ft-slot-c"><b>${rot}</b><div class="ft-slot-a">${acoes}</div></div></div>`;
     const slotVideo = video
-      ? cheio(video.id, 'Vídeo', `<span class="ft-slot-p">${ic('play')}</span>`, `${abrir(video.id)}${baixar(video.id)}${botao('rm-midia', 'Tirar', `data-i="${iv}"`)}`)
+      ? cheio(video.id, 'Vídeo', `<span class="ft-slot-p">${ic('play')}</span>`, `${abrir(video.id)}${baixar(video.id)}${tirar('rm-midia', 'o vídeo', `data-i="${iv}"`)}`)
       : vazio('video', 'play', 'Vídeo');
     const slotCapa = t.capa
-      ? cheio(t.capa, 'Capa', '', `${abrir(t.capa)}${baixar(t.capa)}${botao('rm-capa', 'Tirar')}`)
+      ? cheio(t.capa, 'Capa', '', `${abrir(t.capa, 'image')}${baixar(t.capa)}${tirar('rm-capa', 'a capa')}`)
       : vazio('capa', 'image', 'Capa');
     const miniArte = (m, k) => `<div class="ft-th" data-i="${m.i}"><img src="${esc(urlImagem(m.id, 320))}" data-id="${esc(m.id)}" alt="" loading="lazy"><span class="ft-th-t">${k + 1}</span><button type="button" class="ft-th-x" data-t="rm-midia" data-i="${m.i}" aria-label="Tirar a arte ${k + 1}">${ic('x')}</button><a class="ft-th-a" href="${esc(urlAbrir(m.id))}" target="_blank" rel="noopener noreferrer" aria-label="Abrir a arte ${k + 1} no Drive"></a></div>`;
     const slotArte = `<div class="ft-slot arte"><div class="ft-slot-ti"><b>${carrossel ? 'Slides do carrossel' : 'Arte'}</b>${imagens.length ? `<span class="ft-n">${imagens.length}</span>` : ''}</div>${imagens.length ? `<div class="ft-ths">${imagens.map(miniArte).join('')}</div>` : `<p class="ft-slot-d">${carrossel ? 'Um arquivo por slide, na ordem em que o cliente vai ver.' : 'A imagem do post.'}</p>`}</div>`;
