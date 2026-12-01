@@ -1,16 +1,18 @@
-import { store } from '../store.js?v=224';
-import { metricas, resumoMes } from '../calc.js?v=224';
-import { brl, esc, dataBR, toast, hojeISO, mesNome } from '../util.js?v=224';
-import { ic, flor } from '../icons.js?v=224';
-import { asaas } from '../asaas.js?v=224';
-import { formulario } from '../ui.js?v=224';
+import { store } from '../store.js?v=225';
+import { metricas, resumoMes, panoramaAno } from '../calc.js?v=225';
+import { brl, esc, dataBR, toast, hojeISO, mesNome } from '../util.js?v=225';
+import { ic, flor } from '../icons.js?v=225';
+import { asaas } from '../asaas.js?v=225';
+import { formulario } from '../ui.js?v=225';
 
 const CORES = ['#073F56', '#23BB84', '#E96A6A', '#292B2D'];
 const STATUS_PAG = { pago: ['ok', 'Pago'], pendente: ['info', 'Pendente'], atrasado: ['warn', 'Atrasado'], outro: ['mute', 'Outro'] };
-const CAT_DESPESA = ['Ferramentas e assinaturas', 'Impostos e taxas', 'Contador', 'Equipamentos', 'Pró-labore', 'Freelancers e parceiros', 'Deslocamento', 'Alimentação', 'Outros'];
-const CAT_RECEITA = ['Mensalidade', 'Projeto avulso', 'Outros'];
+const CAT_DESPESA = ['Ferramentas e assinaturas', 'Impostos e taxas', 'Contador', 'Equipamentos', 'Pró-labore', 'Freelancers e parceiros', 'Anúncios', 'Cursos e eventos', 'Materiais e compras', 'Deslocamento', 'Alimentação', 'Tarifas bancárias', 'Outros'];
+const CAT_RECEITA = ['Mensalidade', 'Projeto avulso', 'Recebimento de cliente', 'Outros'];
 
 let mes = null;
+let ano = null;
+const anoAtual = () => Number(hojeISO().slice(0, 4));
 const ymAtual = () => hojeISO().slice(0, 7);
 const ym = () => mes || ymAtual();
 const rotuloMes = (s) => { const [a, m] = s.split('-').map(Number); const nome = mesNome(m - 1); return `${nome[0].toUpperCase()}${nome.slice(1)} de ${a}`; };
@@ -62,8 +64,8 @@ function abrirLancamento(tipo, l = null) {
 
 function linhaLanc(l) {
   const desp = l.tipo === 'despesa';
-  const cli = l.clienteId ? store.obter('cliente', l.clienteId)?.nome : '';
-  const meta = [l.categoria, l.recorrente ? 'todo mês' : dataBR(l.data), cli].filter(Boolean).join(' · ');
+  const cli = (l.clienteId ? store.obter('cliente', l.clienteId)?.nome : '') || l.clienteNome || '';
+  const meta = [l.categoria, l.recorrente ? 'todo mês' : dataBR(l.data), cli, l.conta].filter(Boolean).join(' · ');
   const st = l.recorrente ? '<span class="chip mute">Fixa</span>' : l.status === 'pago' ? `<span class="chip ok">${desp ? 'Pago' : 'Recebido'}</span>` : '<span class="chip info">Pendente</span>';
   return `<div class="li"><span class="li-ic ${desp ? 'ic-coral' : 'ic-verde'}">${ic(desp ? 'receipt' : 'wallet')}</span>
     <div class="li-t"><b>${esc(l.descricao)}</b><span>${esc(meta)}</span></div>
@@ -96,6 +98,37 @@ function cartaoAsaas(r) {
     <div><p>${esc(msg)}</p><p class="lbl" style="margin-top:8px">Passo a passo no arquivo LEIA-ME.md, seção “Passo 4: conectar o Asaas”. A chave nunca fica exposta no site.</p></div></div>`;
 }
 
+function blocoCategorias(r) {
+  const cats = Object.entries(r.porCategoria).sort((a, b) => b[1] - a[1]);
+  if (cats.length < 2) return '';
+  return `<div class="list" style="margin-bottom:4px">${cats.map(([c, v]) => `<div class="li"><span class="li-ic ic-coral">${ic('receipt')}</span><div class="li-t"><b>${esc(c)}</b><span>${Math.round((v / r.custos) * 100)}% das despesas</span></div><div class="li-r"><b class="num" style="font:700 15px var(--ui)">${brl(v)}</b></div></div>`).join('')}</div>`;
+}
+
+function cartaoPanorama() {
+  const a = ano || anoAtual();
+  const p = panoramaAno(a);
+  const nomeMes = (ym) => { const n = mesNome(Number(ym.slice(5)) - 1); return n[0].toUpperCase() + n.slice(1); };
+  const linhas = p.meses.map((r) => `<tr class="click" data-act="ver-mes" data-ym="${r.ym}" title="Abrir este mês"><td>${esc(nomeMes(r.ym))}${r.realizado ? '' : ' <span class="chip mute">estimado</span>'}</td>
+    <td class="num">${brl(r.receita)}</td><td class="num">${brl(r.custos)}</td><td class="num" style="${r.resultado < 0 ? 'color:var(--coral-ink)' : ''}">${brl(r.resultado)}</td><td class="num">${r.receita ? r.margem + '%' : '–'}</td><td class="num">${brl(r.retiradas - r.aportes)}</td></tr>`).join('');
+  const maxCat = p.categorias[0]?.[1] || 1;
+  const cats = p.categorias.map(([c, v]) => `<div class="fin-bar"><div class="fin-bar-t"><span>${esc(c)}</span><b class="num">${brl(v)}</b></div><div class="fin-bar-f"><i style="width:${Math.max(2, (v / maxCat) * 100).toFixed(1)}%"></i></div></div>`).join('');
+  const clis = p.clientes.map(([n, v]) => `<div class="fin-bar"><div class="fin-bar-t"><span>${esc(n)}</span><b class="num">${brl(v)}</b></div><div class="fin-bar-f ok"><i style="width:${Math.max(2, (v / (p.clientes[0][1] || 1)) * 100).toFixed(1)}%"></i></div></div>`).join('');
+  return `<div class="card c4">
+    <div class="card-h"><div><h2>Panorama do ano</h2><p class="sub">Receitas, despesas e resultado de cada mês de ${a}. Toque em um mês para abrir.</p></div>
+      <div class="mes"><button class="iconbtn" data-act="ano-anterior" aria-label="Ano anterior"><span style="display:grid;transform:scaleX(-1)">${ic('chev')}</span></button><b>${a}</b>${a < anoAtual() ? `<button class="iconbtn" data-act="ano-proximo" aria-label="Próximo ano">${ic('chev')}</button>` : ''}</div></div>
+    ${p.meses.length ? `<div class="grid" style="margin:4px 0 6px">
+      <div class="hintbox" style="margin:0;background:var(--verde-s)"><div class="k lbl">Receita no ano</div><b class="num" style="font:700 18px var(--ui);color:var(--verde-ink)">${brl(p.receita)}</b></div>
+      <div class="hintbox" style="margin:0;background:var(--coral-s)"><div class="k lbl">Despesas no ano</div><b class="num" style="font:700 18px var(--ui);color:var(--coral-ink)">${brl(p.custos)}</b></div>
+      <div class="hintbox" style="margin:0;background:var(--pet-s)"><div class="k lbl">Resultado (${p.margem}% de margem)</div><b class="num" style="font:700 18px var(--ui);color:var(--petroleo)">${brl(p.resultado)}</b></div>
+      <div class="hintbox" style="margin:0"><div class="k lbl">Retiradas das sócias</div><b class="num" style="font:700 18px var(--ui)">${brl(p.retiradas - p.aportes)}</b></div></div>
+    <div class="fin-tabela"><table><thead><tr><th>Mês</th><th>Receita</th><th>Despesas</th><th>Resultado</th><th>Margem</th><th>Retiradas</th></tr></thead><tbody>${linhas}</tbody>
+      <tfoot><tr><td>Total</td><td class="num">${brl(p.receita)}</td><td class="num">${brl(p.custos)}</td><td class="num">${brl(p.resultado)}</td><td class="num">${p.receita ? p.margem + '%' : '–'}</td><td class="num">${brl(p.retiradas - p.aportes)}</td></tr></tfoot></table></div>
+    <div class="rl-duas"><div><h3 class="fin-h3">Para onde foi o dinheiro</h3>${cats || '<p class="lbl">Sem despesas registradas.</p>'}</div><div><h3 class="fin-h3">Quem pagou</h3>${clis || '<p class="lbl">Sem receitas.</p>'}</div></div>
+    ${p.realizados < p.meses.length ? `<div class="hintbox">Meses marcados como “estimado” ainda não têm extrato importado: a receita deles vem das mensalidades dos contratos de hoje.</div>` : ''}`
+    : '<p class="lbl">Nada registrado neste ano.</p>'}
+  </div>`;
+}
+
 export default {
   titulo: () => 'Financeiro',
   sub: () => 'Receitas, despesas e resultado de cada mês.',
@@ -113,7 +146,7 @@ export default {
       <div class="li-r"><b class="num" style="font:700 15px var(--ui)">${brl(c.mensalidade)}</b><br><span class="chip ${c.status === 'encerrando' ? 'warn' : 'mute'}">${c.status === 'encerrando' ? 'Encerrando' : 'Contrato'}</span></div></div>`).join('');
 
     const resultadoCli = r.porCliente.map((x) => `<div class="li"><span class="li-ic ic-pet">${ic('users')}</span>
-      <div class="li-t"><b>${esc(x.cliente.nome)}</b><span>Receita ${brl(x.receita)} · custos atribuídos ${brl(x.custo)}</span></div>
+      <div class="li-t"><b>${esc(x.nome)}</b><span>Receita ${brl(x.receita)} · custos atribuídos ${brl(x.custo)}</span></div>
       <div class="li-r"><b class="num" style="font:700 15px var(--ui)">${brl(x.resultado)}</b><br><span class="chip ${x.resultado >= 0 ? 'ok' : 'warn'}">${x.margem}% de margem</span></div></div>`).join('');
 
     return `<div class="toolbar">
@@ -124,21 +157,21 @@ export default {
     </div>
 
     <div class="grid">
-      <div class="card hl stat" style="align-items:flex-start"><div><div class="lbl">Receita do mês</div><div class="big num">${brl(r.receita)}</div><div class="hint">Mensalidades ${brl(r.receitaFixa)}${r.receita - r.receitaFixa ? ` + extras ${brl(r.receita - r.receitaFixa)}` : ''}</div></div></div>
+      <div class="card hl stat" style="align-items:flex-start"><div><div class="lbl">Receita do mês</div><div class="big num">${brl(r.receita)}</div><div class="hint">${r.realizado ? 'O que entrou de verdade, pelos extratos' : `Mensalidades ${brl(r.receitaFixa)}${r.receita - r.receitaFixa ? ` + extras ${brl(r.receita - r.receitaFixa)}` : ''}`}</div></div></div>
       <div class="card stat tone-coral"><div><div class="lbl">Despesas do mês</div><div class="big num">${brl(r.custos)}</div><div class="hint">Fixas ${brl(r.fixas)} · variáveis ${brl(r.variaveis)}</div></div><span class="stat-ic">${ic('receipt')}</span></div>
-      <div class="card stat tone-verde"><div><div class="lbl">Resultado</div><div class="big num" style="${negativo ? 'color:var(--coral-ink)' : ''}">${brl(r.resultado)}</div><div class="hint">Receitas menos despesas</div></div><span class="stat-ic">${ic('wallet')}</span></div>
+      <div class="card stat tone-verde"><div><div class="lbl">Resultado</div><div class="big num" style="${negativo ? 'color:var(--coral-ink)' : ''}">${brl(r.resultado)}</div><div class="hint">Receitas menos despesas${r.retiradas ? ` · retiradas das sócias ${brl(r.retiradas - r.aportes)}` : ''}</div></div><span class="stat-ic">${ic('wallet')}</span></div>
       <div class="card stat tone-creme"><div><div class="lbl">Margem</div><div class="big num">${r.receita ? r.margem + '%' : '–'}</div><div class="hint">Quanto sobra de cada real que entra</div></div><span class="stat-ic">${ic('bars')}</span></div>
 
       <div class="card c2">
-        <div class="card-h"><div><h2>Receitas do mês</h2><p class="sub">Mensalidades dos contratos e receitas extras</p></div><button class="btn sec sm" data-act="nova-receita">${ic('plus')}Receita</button></div>
+        <div class="card-h"><div><h2>Receitas do mês</h2><p class="sub">${r.realizado ? 'Recebimentos de clientes no banco e no Asaas' : 'Mensalidades dos contratos e receitas extras'}</p></div><button class="btn sec sm" data-act="nova-receita">${ic('plus')}Receita</button></div>
         <div class="list">${mensalidades}${r.receitasExtras.map(linhaLanc).join('') || ''}</div>
         ${!r.fixos.length && !r.receitasExtras.length ? '<p class="lbl">Nenhuma receita neste mês.</p>' : ''}
-        <div class="hintbox">Os valores das mensalidades vêm da ficha de cada cliente. Para mudar, use “Editar ficha” em Clientes.</div>
+        <div class="hintbox">${r.realizado ? 'Mês fechado: a receita vem dos extratos importados, não das mensalidades dos contratos.' : 'Os valores das mensalidades vêm da ficha de cada cliente. Para mudar, use “Editar ficha” em Clientes.'}</div>
       </div>
 
       <div class="card c2">
         <div class="card-h"><div><h2>Despesas do mês</h2><p class="sub">Fixas se repetem todo mês; as outras valem só para este mês</p></div><button class="btn pri sm" data-act="nova-despesa">${ic('plus')}Despesa</button></div>
-        ${r.despesas.length ? `<div class="list">${r.despesas.map(linhaLanc).join('')}</div>` : `<div class="empty" style="padding:24px 8px">${flor()}<h2 style="font-size:17px">Nenhuma despesa registrada</h2><p>Comece pelas fixas: ferramentas, impostos, contador e pró-labore. Assim o resultado mostra o lucro de verdade.</p><button class="btn pri sm" data-act="nova-despesa">${ic('plus')}Registrar despesa</button></div>`}
+        ${r.despesas.length ? `${blocoCategorias(r)}${r.realizado && r.despesas.length > 8 ? `<details class="ft-mais" style="margin-top:10px"><summary>Ver os ${r.despesas.length} lançamentos</summary><div class="list">${r.despesas.map(linhaLanc).join('')}</div></details>` : `<div class="list">${r.despesas.map(linhaLanc).join('')}</div>`}` : `<div class="empty" style="padding:24px 8px">${flor()}<h2 style="font-size:17px">Nenhuma despesa registrada</h2><p>Comece pelas fixas: ferramentas, impostos, contador e pró-labore. Assim o resultado mostra o lucro de verdade.</p><button class="btn pri sm" data-act="nova-despesa">${ic('plus')}Registrar despesa</button></div>`}
       </div>
 
       <div class="card c2"><h2>Receita por cliente</h2><p class="sub">Participação de cada contrato fixo</p>
@@ -148,9 +181,11 @@ export default {
       <div class="card c2" data-asaas><p class="lbl">Carregando…</p></div>
 
       <div class="card c4"><h2>Resultado por cliente</h2><p class="sub">Receita menos as despesas atribuídas a cada cliente em ${esc(rotuloMes(s))}</p>
-        <div class="list">${resultadoCli || '<p class="lbl">Sem clientes com mensalidade neste mês.</p>'}</div>
+        <div class="list">${resultadoCli || '<p class="lbl">Sem clientes com receita neste mês.</p>'}</div>
         <div class="hintbox">Ao registrar uma despesa, escolha “Custo de um cliente” para ver a margem real de cada um.</div>
       </div>
+
+      ${cartaoPanorama()}
     </div>`;
   },
 
@@ -165,6 +200,9 @@ export default {
     'mes-anterior': () => trocarMes(-1),
     'mes-proximo': () => trocarMes(1),
     'mes-hoje': () => { mes = null; window.dispatchEvent(new HashChangeEvent('hashchange')); },
+    'ano-anterior': () => { ano = (ano || anoAtual()) - 1; window.dispatchEvent(new HashChangeEvent('hashchange')); },
+    'ano-proximo': () => { ano = Math.min((ano || anoAtual()) + 1, anoAtual()); window.dispatchEvent(new HashChangeEvent('hashchange')); },
+    'ver-mes': (el) => { mes = el.dataset.ym; window.dispatchEvent(new HashChangeEvent('hashchange')); window.scrollTo({ top: 0, behavior: 'smooth' }); },
     'nova-receita': () => abrirLancamento('receita'),
     'nova-despesa': () => abrirLancamento('despesa'),
     'editar-lanc': (el) => { const l = store.obter('lancamento', el.dataset.id); if (l) abrirLancamento(l.tipo, l); },

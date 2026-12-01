@@ -22,6 +22,8 @@ Lista combinada entre Érika e Milena (15/10/2026). Quem for mexer no painel (co
 Para a Milena começar, siga o `PASSO-A-PASSO-MILENA.md` (convites, chave, skill e arquivos a enviar).
 
 
+**Andamento (01/12/2026):** a tela já tem meses fechados com receita real e o Panorama do ano; os extratos de 2025 e 2026 foram organizados (Nubank PJ, Asaas e cartão) e carregados por Restaurar de um backup. Falta 2024 (faturas do cartão chegando) e conectar o Asaas (chave no Supabase).
+
 Hoje só existe a receita mapeada. Objetivo: subir todos os extratos e gastos da empresa para entender para onde vai o dinheiro e ter despesa e lucro por mês.
 - Milena sobe os extratos (começando pelos últimos 12 meses) e o Claude Code dela monta a tela: categorias de despesa, despesa por mês, lucro (receita menos despesa), gasto fixo x variável.
 - Dados de despesa são sensíveis: ficam no Supabase (kind próprio, ex. `despesa`), só para sócias. Nunca em arquivo público nem no repositório (`seed/` é ignorado pelo git).

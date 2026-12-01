@@ -1,7 +1,7 @@
-import { store } from './store.js?v=224';
-import { sum, diasAte, diasTxt, dataBR } from './util.js?v=224';
-import { atrasada } from './conteudo.js?v=224';
-import { igApi } from './instagram-api.js?v=224';
+import { store } from './store.js?v=225';
+import { sum, diasAte, diasTxt, dataBR } from './util.js?v=225';
+import { atrasada } from './conteudo.js?v=225';
+import { igApi } from './instagram-api.js?v=225';
 
 export function faixaProposta(p) {
   const valores = (p.pacotes || []).map((x) => Number(x.preco) || 0).filter((v) => v > 0);
@@ -27,31 +27,84 @@ export function lancamentosDoMes(ym) {
   });
 }
 
+// Mês "realizado": tem lançamentos vindos dos extratos (banco, Asaas, cartão).
+// Nele a receita é o que entrou de verdade, e não as mensalidades dos contratos de hoje.
+export const ehDoExtrato = (l) => l.origem === 'extrato';
+
 export function resumoMes(ym) {
   const hoje = mesDe(new Date().toISOString());
   const clientes = store.todos('cliente');
-  // Meses futuros contam só clientes ativos; o mês atual e os passados incluem quem está encerrando.
-  const fixos = clientes.filter((c) => !c.interno && c.mensalidade && (c.status === 'ativo' || (c.status === 'encerrando' && ym <= hoje)));
   const lancs = lancamentosDoMes(ym);
+  const realizado = lancs.some(ehDoExtrato);
+  // Meses futuros contam só clientes ativos; o mês atual e os passados incluem quem está encerrando.
+  const fixos = realizado ? [] : clientes.filter((c) => !c.interno && c.mensalidade && (c.status === 'ativo' || (c.status === 'encerrando' && ym <= hoje)));
   const receitasExtras = lancs.filter((l) => l.tipo === 'receita');
   const despesas = lancs.filter((l) => l.tipo === 'despesa');
+  const retiradas = sum(lancs.filter((l) => l.tipo === 'retirada').map((l) => l.valor));
+  const aportes = sum(lancs.filter((l) => l.tipo === 'aporte').map((l) => l.valor));
   const receitaFixa = sum(fixos.map((c) => c.mensalidade));
   const receita = receitaFixa + sum(receitasExtras.map((l) => l.valor));
   const custos = sum(despesas.map((l) => l.valor));
   const resultado = receita - custos;
 
-  const porCliente = fixos.map((c) => {
-    const rec = c.mensalidade + sum(receitasExtras.filter((l) => l.clienteId === c.id).map((l) => l.valor));
-    const custo = sum(despesas.filter((l) => l.clienteId === c.id).map((l) => l.valor));
-    return { cliente: c, receita: rec, custo, resultado: rec - custo, margem: rec ? Math.round(((rec - custo) / rec) * 100) : 0 };
-  }).sort((a, b) => b.receita - a.receita);
+  let porCliente;
+  if (realizado) {
+    // Agrupa o que cada cliente pagou de verdade no mês.
+    const grupos = {};
+    for (const l of receitasExtras) {
+      const nome = (l.clienteId && store.obter('cliente', l.clienteId)?.nome) || l.clienteNome || l.descricao;
+      (grupos[nome] ||= { nome, receita: 0, custo: 0 }).receita += l.valor;
+    }
+    for (const l of despesas) {
+      const nome = l.clienteId && store.obter('cliente', l.clienteId)?.nome;
+      if (nome && grupos[nome]) grupos[nome].custo += l.valor;
+    }
+    porCliente = Object.values(grupos).map((g) => ({ ...g, resultado: g.receita - g.custo, margem: g.receita ? Math.round(((g.receita - g.custo) / g.receita) * 100) : 0 }));
+  } else {
+    porCliente = fixos.map((c) => {
+      const rec = c.mensalidade + sum(receitasExtras.filter((l) => l.clienteId === c.id).map((l) => l.valor));
+      const custo = sum(despesas.filter((l) => l.clienteId === c.id).map((l) => l.valor));
+      return { cliente: c, nome: c.nome, receita: rec, custo, resultado: rec - custo, margem: rec ? Math.round(((rec - custo) / rec) * 100) : 0 };
+    });
+  }
+  porCliente.sort((a, b) => b.receita - a.receita);
+
+  const porCategoria = {};
+  for (const l of despesas) porCategoria[l.categoria || 'Outros'] = (porCategoria[l.categoria || 'Outros'] || 0) + l.valor;
 
   return {
-    ym, fixos, receitasExtras, despesas, receitaFixa, receita, custos, resultado,
+    ym, realizado, fixos, receitasExtras, despesas, receitaFixa, receita, custos, resultado, retiradas, aportes, porCategoria,
     margem: receita ? Math.round((resultado / receita) * 100) : 0,
     fixas: sum(despesas.filter((l) => l.recorrente).map((l) => l.valor)),
     variaveis: sum(despesas.filter((l) => !l.recorrente).map((l) => l.valor)),
     porCliente,
+  };
+}
+
+// Panorama de um ano (AAAA): um resumo por mês, até o mês atual.
+export function panoramaAno(ano) {
+  const hoje = mesDe(new Date().toISOString());
+  const meses = [];
+  for (let m = 1; m <= 12; m++) {
+    const ym = `${ano}-${String(m).padStart(2, '0')}`;
+    if (ym > hoje) break;
+    meses.push(resumoMes(ym));
+  }
+  const total = (k) => sum(meses.map((r) => r[k]));
+  const categorias = {};
+  const clientesAno = {};
+  for (const r of meses) {
+    for (const [c, v] of Object.entries(r.porCategoria)) categorias[c] = (categorias[c] || 0) + v;
+    for (const x of r.porCliente) clientesAno[x.nome] = (clientesAno[x.nome] || 0) + x.receita;
+  }
+  const receita = total('receita');
+  const custos = total('custos');
+  return {
+    ano, meses, receita, custos, resultado: receita - custos, retiradas: total('retiradas'), aportes: total('aportes'),
+    margem: receita ? Math.round(((receita - custos) / receita) * 100) : 0,
+    categorias: Object.entries(categorias).sort((a, b) => b[1] - a[1]),
+    clientes: Object.entries(clientesAno).sort((a, b) => b[1] - a[1]),
+    realizados: meses.filter((r) => r.realizado).length,
   };
 }
 

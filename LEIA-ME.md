@@ -64,6 +64,15 @@ git push -u origin main
 3. **Edge Functions** > **Secrets** > adicione `ASAAS_API_KEY` com a chave (e `ASAAS_ENV` com o valor `sandbox` se for teste; em produção não precisa criar).
 4. No painel, abra **Financeiro**: o cartão “Cobranças no Asaas” passa a mostrar pago, pendente e atrasado, e o botão **Nova cobrança** cria a cobrança direto no Asaas.
 
+## Financeiro: extratos, meses fechados e panorama do ano (01/12/2026)
+
+- **Meses fechados usam o que entrou de verdade.** Quando um mês tem lançamentos importados dos extratos (Nubank PJ, Asaas e cartão Nubank PJ), a receita dele é a soma dos recebimentos reais, e não as mensalidades dos contratos de hoje. Meses sem extrato (o mês atual e os futuros) continuam usando as mensalidades e aparecem como “estimado” no panorama.
+- **Panorama do ano** (fim da tela Financeiro): receita, despesas, resultado, margem e retiradas de cada mês, com setas para trocar o ano. Embaixo: “Para onde foi o dinheiro” (despesas por categoria) e “Quem pagou” (receita por cliente). Tocar em um mês abre aquele mês.
+- **Retiradas e aportes das sócias** ficam fora de receita e despesa (não mudam o resultado da empresa). Aparecem na coluna Retiradas e no cartão Resultado do mês.
+- **Como os extratos entram:** o Claude monta um arquivo `.json` no formato de backup e a sócia carrega em **Configurações > Restaurar de um backup**. Cada lançamento tem identificador fixo (`ext-...`), então carregar o mesmo arquivo de novo só atualiza, sem duplicar. Os arquivos ficam fora do GitHub (têm dados financeiros).
+- **Regras usadas na importação:** repasses do Asaas para o Nubank e pagamentos de fatura do cartão não entram (para não contar duas vezes): a receita do Asaas entra por cobrança, com cliente e nota fiscal, e o cartão entra compra por compra, na data de vencimento da fatura (a data da compra fica nas observações). Taxas do Asaas e tarifas de boleto entram somadas por mês, em “Tarifas bancárias”.
+- Categorias novas de despesa: Anúncios, Cursos e eventos, Materiais e compras e Tarifas bancárias. Categoria nova de receita: Recebimento de cliente.
+
 ## Liberar o acesso de mais uma pessoa (ou da Milena, se ela não conseguir editar)
 
 Quem está na lista de sócias tem exatamente os mesmos poderes: ver e editar tudo. Para liberar um e-mail, no Supabase abra **SQL Editor**, cole e clique em Run (troque pelo e-mail real, o mesmo do login):

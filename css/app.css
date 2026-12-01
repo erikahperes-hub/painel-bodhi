@@ -1586,3 +1586,19 @@ html[data-modo="noturno"] .chip.collab,html[data-modo="noturno"] .cal-collab{bac
 /* Dias de outro mês: só o número fica claro; as tarefas deles continuam com a cor inteira */
 .dia.fora{opacity:1;background:#F4F6F8}
 .dia.fora .dia-h{opacity:.5}
+/* Financeiro: panorama do ano */
+.fin-tabela{overflow-x:auto;margin-top:10px}
+.fin-tabela table{width:100%;border-collapse:collapse;font-size:13.5px}
+.fin-tabela th{text-align:right;font:700 11.5px var(--ui);color:var(--ink-2);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.fin-tabela td{text-align:right;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.fin-tabela th:first-child,.fin-tabela td:first-child{text-align:left}
+.fin-tabela tbody tr.click{cursor:pointer}
+.fin-tabela tbody tr.click:hover{background:var(--canvas)}
+.fin-tabela tfoot td{font-weight:700;border-bottom:0}
+.fin-h3{font:700 14px var(--ui);margin:14px 0 8px}
+.fin-bar{margin-bottom:9px}
+.fin-bar-t{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:4px}
+.fin-bar-t span{color:var(--ink-2)}
+.fin-bar-f{height:8px;border-radius:6px;background:var(--canvas);overflow:hidden}
+.fin-bar-f i{display:block;height:100%;border-radius:6px;background:var(--coral)}
+.fin-bar-f.ok i{background:var(--verde)}
