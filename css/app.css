@@ -314,9 +314,9 @@ button.card.clicavel:focus-visible{outline:2px solid var(--verde);outline-offset
 .funil-btn.on,.funil-btn.tipo-btn.on{background:var(--petroleo);color:var(--creme);box-shadow:none}
 .cal-p.apagado{opacity:.25}
 .funil-lista{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
-.fm-reels{background:#D3E2EA;color:#073F56}
+.fm-reels{background:#F9D3E1;color:#7A1F4B}
 .fm-carrossel{background:#CDEFE1;color:#0C6646}
-.fm-story{background:#E4E5E6;color:#292B2D}
+.fm-story{background:#DDD3F4;color:#42297A}
 .fm-feed{background:#F3E4BE;color:#7A5B1E}
 .cal-p .cal-dot,.legenda .cal-dot{width:8px;height:8px;border-radius:50%;flex:none;margin-top:4px;display:inline-block}
 .cal-dot.cor-mute{background:var(--ink-3)}
@@ -325,10 +325,10 @@ button.card.clicavel:focus-visible{outline:2px solid var(--verde);outline-offset
 .cal-dot.cor-warn{background:var(--coral)}
 .cal-dot.cor-ok{background:var(--verde)}
 .fm-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:baseline}
-.fm-dot.fm-reels{background:#073F56}.fm-dot.fm-carrossel{background:#23BB84}.fm-dot.fm-story{background:#9A9DA0}.fm-dot.fm-feed{background:#E8B94A}
+.fm-dot.fm-reels{background:#E0568F}.fm-dot.fm-carrossel{background:#23BB84}.fm-dot.fm-story{background:#7B5CC8}.fm-dot.fm-feed{background:#E8B94A}
 .ig-pl-fmts{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
 .ig-pl-chip i.st-creme,.ig-pl-chip i.st-warn,.ig-pl-chip i.st-ok{border:0}
-@media (max-width:620px){.ig-pl-chip.fm-reels{background:#073F56}.ig-pl-chip.fm-carrossel{background:#23BB84}.ig-pl-chip.fm-story{background:#63676A}.ig-pl-chip.fm-feed{background:#E8B94A}}
+@media (max-width:620px){.ig-pl-chip.fm-reels{background:#E0568F}.ig-pl-chip.fm-carrossel{background:#23BB84}.ig-pl-chip.fm-story{background:#7B5CC8}.ig-pl-chip.fm-feed{background:#E8B94A}}
 .kol-legenda{display:flex;flex-direction:column;gap:5px}
 .kol-dica i.claro{background:#fff;box-shadow:inset 0 0 0 1.5px #B5AFA3}
 .kol-dica i{width:12px;height:12px;border-radius:4px;background:#CAD6E2;box-shadow:inset 0 0 0 1.5px #4F6A85;flex:none}
@@ -1079,9 +1079,9 @@ a.chip{text-decoration:none}
 .ft-ed .ft-pill.sel{border-color:transparent;box-shadow:inset 0 0 0 2px currentColor;font-weight:700}
 .ft-ed .ft-pill.sel.mute{background:var(--graf-s);color:var(--ink)}
 .ft-ed .ft-pill.sel:hover{filter:none}
-.ft-ed .ft-pill.sel.fm-reels{background:#D3E2EA;color:#073F56}
+.ft-ed .ft-pill.sel.fm-reels{background:#F9D3E1;color:#7A1F4B}
 .ft-ed .ft-pill.sel.fm-carrossel{background:#CDEFE1;color:#0C6646}
-.ft-ed .ft-pill.sel.fm-story{background:#E4E5E6;color:#292B2D}
+.ft-ed .ft-pill.sel.fm-story{background:#DDD3F4;color:#42297A}
 .ft-ed .ft-pill.sel.fm-feed{background:#F3E4BE;color:#7A5B1E}
 .ft-ed .ft-pill.sel.rd-instagram{background:#F4D6E6;color:#8A2C5E}
 .ft-ed .ft-pill.sel.rd-tiktok{background:#D9DBD8;color:#2B2D2F}
@@ -1571,9 +1571,9 @@ html[data-modo="noturno"] .chip.collab,html[data-modo="noturno"] .cal-collab{bac
 .ft-fi-x svg{width:12px;height:12px}
 .ft-fi-x:hover{background:var(--coral-s);color:#8E2F2F}
 /* Calendário: tarefa em aberto bem visível (fundo mais forte, letra mais escura); a concluída continua apagada como antes */
-.cal-p.fm-reels{background:#B4D1E1;color:#042A3B}
+.cal-p.fm-reels{background:#F4B6D0;color:#5E1038}
 .cal-p.fm-carrossel{background:#A6E2C9;color:#08432F}
-.cal-p.fm-story{background:#CDCFD1;color:#17191B}
+.cal-p.fm-story{background:#D2C2F2;color:#2F1A63}
 .cal-p.fm-feed{background:#EFD48A;color:#53390A}
 .cal-p small{opacity:.9}
 /* Calendário: concluída = bloco clareado, mas o check verde e a bolinha de etapa ficam inteiros (sem transparência) */
