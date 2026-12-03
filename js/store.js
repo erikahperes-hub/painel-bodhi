@@ -1,5 +1,5 @@
-import { config } from './config.js?v=226';
-import { uid } from './util.js?v=226';
+import { config } from './config.js?v=227';
+import { uid } from './util.js?v=227';
 
 const KINDS = ['cliente', 'proposta', 'contrato', 'pendencia', 'lancamento', 'processo', 'conteudo', 'insights', 'config'];
 const LS_KEY = 'bodhi.painel.v1';

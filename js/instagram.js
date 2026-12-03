@@ -1,7 +1,7 @@
-import { esc, dataBR, mesNome, hojeISO, iniciais } from './util.js?v=226';
-import { ic } from './icons.js?v=226';
-import { urlImagem, urlPlayer } from './drive.js?v=226';
-import { config } from './config.js?v=226';
+import { esc, dataBR, mesNome, hojeISO, iniciais } from './util.js?v=227';
+import { ic } from './icons.js?v=227';
+import { urlImagem, urlPlayer } from './drive.js?v=227';
+import { config } from './config.js?v=227';
 
 // Visual de Instagram usado na prévia do painel e na página de aprovação do cliente.
 // Recebe os dados prontos, então funciona com ou sem login.
@@ -91,7 +91,10 @@ export function montarFeed(raiz, { cliente, pecas, aoResponder = null, previa = 
     const capa = capaId(p);
     const st = STATUS[p.etapa] || STATUS.aprovacao;
     const fixo = p.fixado && !pequeno ? '<span class="ig-fix" title="Fixada no perfil"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M16 3l5 5-2 1-3.2 3.2.6 4.3-1.4 1.4-3.5-3.5L7 18l-1-1 3.6-4.5L6.1 9l1.4-1.4 4.3.6L15 5z"/></svg></span>' : '';
-    return `<${tag} class="ig-tile${pequeno ? ' mini' : ''}${ehStory(p) ? ' story' : ''}${p.somenteCapa && !passivo ? ' sem-abrir' : ''}"${attrs}>${fixo}
+    // Destaque na grade: aguardando aprovação = contorno dourado + etiqueta "Aprovar"; aprovado = check verde.
+    const destaque = !pequeno && p.etapa === 'aprovacao' ? ' aprovar' : '';
+    const marca = pequeno ? '' : p.etapa === 'aprovacao' ? '<span class="ig-ap-tag">Aprovar</span>' : p.etapa === 'aprovado' ? `<span class="ig-ok" title="Aprovado">${ic('check')}</span>` : '';
+    return `<${tag} class="ig-tile${pequeno ? ' mini' : ''}${ehStory(p) ? ' story' : ''}${p.somenteCapa && !passivo ? ' sem-abrir' : ''}${destaque}"${attrs}>${fixo}${marca}
       ${capa ? imgDrive(capa, 480, ' loading="lazy"') : `<span class="ig-vazio">${ic(f.icone || 'image')}</span>`}
       ${num && !pequeno ? `<span class="ig-num">${num}</span>` : ''}
       ${f.icone && !pequeno ? `<span class="ig-fmt">${ic(f.icone)}</span>` : ''}

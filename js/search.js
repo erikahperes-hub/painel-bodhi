@@ -1,9 +1,9 @@
-import { store } from './store.js?v=226';
-import { alertas } from './calc.js?v=226';
-import { esc, norm, brl, dataBR } from './util.js?v=226';
-import { ic } from './icons.js?v=226';
-import { listaProcessos } from './views/processo.js?v=226';
-import { FORMATOS, etapaDe } from './conteudo.js?v=226';
+import { store } from './store.js?v=227';
+import { alertas } from './calc.js?v=227';
+import { esc, norm, brl, dataBR } from './util.js?v=227';
+import { ic } from './icons.js?v=227';
+import { listaProcessos } from './views/processo.js?v=227';
+import { FORMATOS, etapaDe } from './conteudo.js?v=227';
 
 export const SECOES = [
   { rota: 'inicio', nome: 'Início', ic: 'home', extra: 'resumo visão geral' },
