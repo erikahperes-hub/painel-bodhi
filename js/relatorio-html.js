@@ -1,5 +1,5 @@
-import { esc, mesNome, dataBR, urlSegura, iniciais } from './util.js?v=227';
-import { ic } from './icons.js?v=227';
+import { esc, mesNome, dataBR, urlSegura, iniciais } from './util.js?v=228';
+import { ic } from './icons.js?v=228';
 
 // O visual do relatório do cliente (baseado no relatório do Reportei, com insights a mais).
 // Só monta o HTML a partir dos dados; é usado pelo painel (js/views/relatorio.js) e pela página que o cliente abre pelo link (relatorio.html).

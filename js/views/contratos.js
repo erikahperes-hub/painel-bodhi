@@ -1,9 +1,9 @@
-import { store } from '../store.js?v=227';
-import { metricas, faixaProposta } from '../calc.js?v=227';
-import { brl, esc, dataBR, diasAte, diasTxt, toast } from '../util.js?v=227';
-import { ic, flor } from '../icons.js?v=227';
-import { formulario, confirmar } from '../ui.js?v=227';
-import { gerarContrato } from '../docs/contrato.js?v=227';
+import { store } from '../store.js?v=228';
+import { metricas, faixaProposta } from '../calc.js?v=228';
+import { brl, esc, dataBR, diasAte, diasTxt, toast } from '../util.js?v=228';
+import { ic, flor } from '../icons.js?v=228';
+import { formulario, confirmar } from '../ui.js?v=228';
+import { gerarContrato } from '../docs/contrato.js?v=228';
 
 function campos() {
   const clientes = store.todos('cliente').map((c) => ({ v: c.id, t: c.nome }));

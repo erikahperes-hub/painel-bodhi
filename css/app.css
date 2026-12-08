@@ -304,11 +304,11 @@ button.card.clicavel:focus-visible{outline:2px solid var(--verde);outline-offset
 .filtros-linha .legenda{margin:0!important;justify-content:flex-end}
 .filtros-rot{font:700 11.5px var(--ui);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3)}
 /* Cores das redes (etiqueta no cartão e botões do filtro Rede) */
-.rd-instagram{background:#F4D6E6;color:#8A2C5E}
+.rd-instagram{background:linear-gradient(90deg,#FDE2C0,#F8CDE0,#E2D4F7);color:#6E1E57}
 .rd-tiktok{background:#D9DBD8;color:#2B2D2F}
 .rd-facebook{background:#D6E2F7;color:#244C8F}
 .rd-pinterest{background:#EBD0C2;color:#7A3A1F}
-.rd-linkedin{background:#E0D8F1;color:#4B3A87}
+.rd-linkedin{background:#CFE0F0;color:#0A3D6B}
 .funil-btn{border:0;cursor:pointer;font-family:inherit}
 .funil-btn:hover{filter:brightness(.95)}
 .funil-btn.on,.funil-btn.tipo-btn.on{background:var(--petroleo);color:var(--creme);box-shadow:none}
@@ -1083,11 +1083,11 @@ a.chip{text-decoration:none}
 .ft-ed .ft-pill.sel.fm-carrossel{background:#CDEFE1;color:#0C6646}
 .ft-ed .ft-pill.sel.fm-story{background:#DDD3F4;color:#42297A}
 .ft-ed .ft-pill.sel.fm-feed{background:#F3E4BE;color:#7A5B1E}
-.ft-ed .ft-pill.sel.rd-instagram{background:#F4D6E6;color:#8A2C5E}
+.ft-ed .ft-pill.sel.rd-instagram{background:linear-gradient(90deg,#FDE2C0,#F8CDE0,#E2D4F7);color:#6E1E57}
 .ft-ed .ft-pill.sel.rd-tiktok{background:#D9DBD8;color:#2B2D2F}
 .ft-ed .ft-pill.sel.rd-facebook{background:#D6E2F7;color:#244C8F}
 .ft-ed .ft-pill.sel.rd-pinterest{background:#EBD0C2;color:#7A3A1F}
-.ft-ed .ft-pill.sel.rd-linkedin{background:#E0D8F1;color:#4B3A87}
+.ft-ed .ft-pill.sel.rd-linkedin{background:#CFE0F0;color:#0A3D6B}
 
 /* Círculo de concluir ao lado do título (lembra o do calendário) */
 .ft-linha{display:flex;align-items:center;gap:14px}
