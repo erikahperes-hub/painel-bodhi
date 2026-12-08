@@ -1700,7 +1700,7 @@ textarea.ft-titulo{resize:none;overflow:hidden;display:block}
   .docbtns .btn{max-width:100%;white-space:normal;text-align:left;height:auto}
 }
 /* Início: "Sua semana" e "Esperando o cliente" antes dos números da operação */
-.semana{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+.semana{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
 .sem-card{display:flex;flex-direction:column;min-width:0}
 .sem-card .card-h{align-items:flex-start}
 .sem-lista{display:grid;gap:6px;max-height:430px;overflow:auto;margin-top:4px}
@@ -1723,6 +1723,31 @@ textarea.ft-titulo{resize:none;overflow:hidden;display:block}
 .peca-espera{display:flex;align-items:center;gap:5px;margin-top:6px;font:700 11.5px var(--ui);color:#7A5B1E}
 .peca-espera svg{width:12px;height:12px}
 .peca-espera.forte{color:var(--coral-ink)}
+/* Para hoje: lista pessoal do dia, ao lado de Sua semana */
+.sem-espera .sem-t b,.sem-notas .sem-t b{white-space:normal}
+@media (max-width:1180px) and (min-width:861px){.semana{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.sem-principal{grid-column:1/-1}}
+.nota-novo{display:flex;gap:8px;margin:4px 0 10px}
+.nota-novo input{flex:1;min-width:0;border:1px solid var(--line);background:var(--canvas);border-radius:12px;padding:9px 12px;font:400 14px var(--ui);color:var(--ink)}
+.nota-novo input:focus{outline:2px solid var(--petroleo);outline-offset:1px;background:#fff}
+.nota-novo .btn{flex:none;padding:0 12px}
+.nota-l{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:300px;overflow:auto}
+.nota{display:flex;align-items:center;gap:10px;background:var(--canvas);border-radius:12px;padding:7px 8px 7px 10px}
+.nota-ck{flex:none;width:22px;height:22px;border-radius:7px;border:1.5px solid var(--ink-3);background:#fff;display:grid;place-items:center;cursor:pointer;padding:0;color:#fff}
+.nota-ck:hover{border-color:var(--verde)}
+.nota-ck svg{width:14px;height:14px}
+.nota.feita .nota-ck{background:var(--verde);border-color:var(--verde)}
+.nota-t{flex:1;min-width:0;font:500 13.5px var(--ui);color:var(--ink);overflow-wrap:anywhere}
+.nota.feita .nota-t{color:var(--ink-3)}
+.nota-dia{display:inline-block;margin-left:6px;font:700 11px var(--ui);color:var(--ink-2);background:#fff;border-radius:99px;padding:1px 7px;vertical-align:1px}
+.nota-dia.velha{color:#7A5B1E;background:#F3E9D3}
+.nota-b{flex:none;display:flex;gap:2px;opacity:.55}
+.nota:hover .nota-b,.nota:focus-within .nota-b{opacity:1}
+.nota-b button{border:0;background:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;cursor:pointer;color:var(--ink-2);padding:0}
+.nota-b button:hover{background:#fff;color:var(--ink)}
+.nota-b svg{width:15px;height:15px}
+.nota-fut{margin-top:10px}
+.nota-fut summary{cursor:pointer;font:700 12px var(--ui);color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+@media (hover:none){.nota-b{opacity:1}}
 @media (max-width:860px){.semana{grid-template-columns:minmax(0,1fr)}.sem-lista{max-height:none}}
 
 /* Tarefa mais curta (08/12/2026): links extras, anexos e histórico recolhidos em "Mais detalhes" */
