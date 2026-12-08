@@ -1,9 +1,9 @@
-import { store } from '../store.js?v=233';
-import { alertas } from '../calc.js?v=233';
-import { esc, dataBR, hojeISO } from '../util.js?v=233';
-import { ic } from '../icons.js?v=233';
-import { FORMATOS, etapaDe, pecas, diasEsperando, textoEspera, prazoAjuste } from '../conteudo.js?v=233';
-import { abrirTarefa } from '../tarefa.js?v=233';
+import { store } from '../store.js?v=234';
+import { alertas } from '../calc.js?v=234';
+import { esc, dataBR, hojeISO } from '../util.js?v=234';
+import { ic } from '../icons.js?v=234';
+import { FORMATOS, etapaDe, pecas, diasEsperando, textoEspera, prazoAjuste } from '../conteudo.js?v=234';
+import { abrirTarefa } from '../tarefa.js?v=234';
 
 // "Sua semana": o que vence nos próximos 7 dias (e o que já atrasou) e o que está esperando o cliente responder.
 // O filtro Minhas / Todas fica gravado neste navegador.
@@ -40,7 +40,7 @@ function semana() {
   const espera = pecas().map((p) => ({ p, d: diasEsperando(p) })).filter((x) => x.d !== null).sort((a, b) => b.d - a.d);
   const listaEsp = espera.map(({ p, d }) => `<button type="button" class="sem-it" data-act="semana-abrir" data-id="${esc(p.id)}"><span class="sem-t"><b>${esc(p.titulo || '(sem título)')}</b><small>${esc(cli(p.clienteId))}${p.etapa === 'aprovacao' ? '' : ' · ideia'}</small></span><span class="sem-esp${d >= 3 ? ' forte' : ''}">${esc(textoEspera(d))}</span></button>`).join('')
     || '<p class="sem-vazio">Nada esperando o cliente.</p>';
-  const filtro = eu ? `<div class="seg sem-seg" role="group" aria-label="De quem"><button type="button" class="${quem === 'minhas' ? 'on' : ''}" data-act="semana-quem" data-v="minhas" aria-pressed="${quem === 'minhas'}">Minhas</button><button type="button" class="${quem === 'todas' ? 'on' : ''}" data-act="semana-quem" data-v="todas" aria-pressed="${quem === 'todas'}">Todas</button></div>` : '';
+  const filtro = eu ? `<div class="seg sem-seg" role="group" aria-label="De quem"><button type="button" class="seg-b${quem === 'minhas' ? ' on' : ''}" data-act="semana-quem" data-v="minhas" aria-pressed="${quem === 'minhas'}">Minhas</button><button type="button" class="seg-b${quem === 'todas' ? ' on' : ''}" data-act="semana-quem" data-v="todas" aria-pressed="${quem === 'todas'}">Todas</button></div>` : '';
   return `<section class="semana">
     <div class="card sem-card"><div class="card-h"><div><h2>Sua semana</h2><p class="sub">O que vence até ${esc(dataBR(fim).slice(0, 5))}${itens.length ? ` · ${itens.length} ${itens.length === 1 ? 'tarefa' : 'tarefas'}` : ''}</p></div>${filtro}</div><div class="sem-lista">${lista}</div></div>
     <div class="card sem-card"><div class="card-h"><div><h2>Esperando o cliente</h2><p class="sub">${espera.length ? `${espera.length} ${espera.length === 1 ? 'aprovação' : 'aprovações'} sem resposta` : 'Tudo respondido'}</p></div></div><div class="sem-lista">${listaEsp}</div></div>
