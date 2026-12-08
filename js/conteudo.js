@@ -1,5 +1,5 @@
-import { store } from './store.js?v=231';
-import { diasAte } from './util.js?v=231';
+import { store } from './store.js?v=232';
+import { diasAte } from './util.js?v=232';
 
 // Etapas do caminho de cada tarefa de conteúdo, na ordem em que acontecem.
 export const ETAPAS = [
@@ -58,6 +58,21 @@ export const atrasada = (p) => !!p.publicar && p.etapa !== 'publicado' && !p.con
 // Tarefas arquivadas (botão Arquivar dentro da tarefa) não aparecem em lugar nenhum: nem no quadro, nem no calendário, no feed, nos alertas,
 // na busca ou no link do cliente. Só reaparecem em Conteúdo > Filtros > Arquivadas, de onde dá para restaurar. Também não entram nas Métricas.
 export const pecas = () => store.todos('conteudo').filter((p) => !p.arquivada);
+
+// Há quantos dias a tarefa espera a resposta do cliente (conteúdo em "Aguardando aprovação" ou ideia enviada no planejamento).
+// Conta a partir da última vez que a equipe mandou para aprovação (Histórico); sem registro, usa a última alteração. null = não está esperando.
+export const diasEsperando = (p) => {
+  const conteudo = p.etapa === 'aprovacao';
+  const ideia = !conteudo && p.planejamento === 'aprovacao';
+  if (!conteudo && !ideia || p.concluida || p.arquivada) return null;
+  const marca = conteudo ? /Aguardando aprova|enviou para aprova|reenviou/i : /enviou a ideia/i;
+  const envios = (p.atividade || []).filter((a) => marca.test(a.t || '')).map((a) => a.d).filter(Boolean).sort();
+  const desde = envios[envios.length - 1] || p.atualizadoEm || p.criadoEm;
+  if (!desde) return null;
+  const dias = Math.floor((Date.now() - new Date(desde).getTime()) / 864e5);
+  return Number.isFinite(dias) && dias >= 0 ? dias : null;
+};
+export const textoEspera = (d) => (d === 0 ? 'enviado hoje' : d === 1 ? 'esperando há 1 dia' : `esperando há ${d} dias`);
 export const pecasArquivadas = () => store.todos('conteudo').filter((p) => p.arquivada);
 
 export const pecasDoCliente = (clienteId) => pecas().filter((p) => p.clienteId === clienteId);

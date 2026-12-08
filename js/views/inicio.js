@@ -1,8 +1,50 @@
-import { store } from '../store.js?v=231';
-import { metricas, alertas, faixaProposta } from '../calc.js?v=231';
-import { brl, esc, dataBR, diasTxt, diasAte } from '../util.js?v=231';
-import { ic } from '../icons.js?v=231';
-import { asaas } from '../asaas.js?v=231';
+import { store } from '../store.js?v=232';
+import { metricas, alertas, faixaProposta } from '../calc.js?v=232';
+import { brl, esc, dataBR, diasTxt, diasAte, hojeISO } from '../util.js?v=232';
+import { ic } from '../icons.js?v=232';
+import { asaas } from '../asaas.js?v=232';
+import { FORMATOS, etapaDe, atrasada, pecas, diasEsperando, textoEspera } from '../conteudo.js?v=232';
+import { abrirTarefa } from '../tarefa.js?v=232';
+
+// "Sua semana": o que vence nos próximos 7 dias (e o que já atrasou) e o que está esperando o cliente responder.
+// O filtro Minhas / Todas fica gravado neste navegador.
+const CHAVE_SEMANA = 'bodhi.semana-quem';
+const lerQuem = () => { try { return localStorage.getItem(CHAVE_SEMANA) === 'todas' ? 'todas' : 'minhas'; } catch { return 'minhas'; } };
+const sem = (x) => String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+const meuNome = () => {
+  const n = store.nomeUsuario() || (store.emailUsuario() || '').split('@')[0];
+  return ['Érika', 'Milena'].find((r) => sem(r) === sem(n) || sem(n).startsWith(sem(r))) || '';
+};
+const isoMais = (dias) => { const d = new Date(); d.setDate(d.getDate() + dias); return d.toISOString().slice(0, 10); };
+const rotuloDia = (iso, hoje) => {
+  if (iso < hoje) return 'Atrasadas';
+  if (iso === hoje) return 'Hoje';
+  if (iso === isoMais(1)) return 'Amanhã';
+  const d = new Date(iso + 'T12:00:00');
+  const s = d.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' });
+  return s.charAt(0).toUpperCase() + s.slice(1);
+};
+function semana() {
+  const hoje = hojeISO(); const fim = isoMais(7); const eu = meuNome(); const quem = eu ? lerQuem() : 'todas';
+  const cli = (id) => store.obter('cliente', id)?.nome || '';
+  const itens = pecas().filter((p) => !p.concluida && p.etapa !== 'publicado' && p.publicar && p.publicar <= fim && (p.publicar >= hoje || atrasada(p)))
+    .filter((p) => quem === 'todas' || p.responsavel === eu)
+    .sort((a, b) => a.publicar.localeCompare(b.publicar));
+  const grupos = [];
+  for (const p of itens) { const r = rotuloDia(p.publicar, hoje); const g = grupos.find((x) => x.r === r); if (g) g.l.push(p); else grupos.push({ r, l: [p] }); }
+  const linha = (p) => { const f = FORMATOS[p.formato] ? p.formato : 'feed'; const e = etapaDe(p);
+    return `<button type="button" class="sem-it" data-act="semana-abrir" data-id="${esc(p.id)}"><i class="fm-dot fm-${f}"></i><span class="sem-t"><b>${esc(p.titulo || '(sem título)')}</b><small>${esc(cli(p.clienteId))} · ${esc((FORMATOS[f] || {}).nome || '')}</small></span><span class="chip cor-${e.cor}">${esc(e.nome)}</span></button>`; };
+  const lista = grupos.map((g) => `<div class="sem-dia${g.r === 'Atrasadas' ? ' atras' : ''}"><h4>${esc(g.r)} <span>${g.l.length}</span></h4>${g.l.map(linha).join('')}</div>`).join('')
+    || `<p class="sem-vazio">${quem === 'minhas' ? 'Nada seu vence nos próximos 7 dias.' : 'Nada vence nos próximos 7 dias.'}</p>`;
+  const espera = pecas().map((p) => ({ p, d: diasEsperando(p) })).filter((x) => x.d !== null).sort((a, b) => b.d - a.d);
+  const listaEsp = espera.map(({ p, d }) => `<button type="button" class="sem-it" data-act="semana-abrir" data-id="${esc(p.id)}"><span class="sem-t"><b>${esc(p.titulo || '(sem título)')}</b><small>${esc(cli(p.clienteId))}${p.etapa === 'aprovacao' ? '' : ' · ideia'}</small></span><span class="sem-esp${d >= 3 ? ' forte' : ''}">${esc(textoEspera(d))}</span></button>`).join('')
+    || '<p class="sem-vazio">Nada esperando o cliente.</p>';
+  const filtro = eu ? `<div class="seg sem-seg" role="group" aria-label="De quem"><button type="button" class="${quem === 'minhas' ? 'on' : ''}" data-act="semana-quem" data-v="minhas" aria-pressed="${quem === 'minhas'}">Minhas</button><button type="button" class="${quem === 'todas' ? 'on' : ''}" data-act="semana-quem" data-v="todas" aria-pressed="${quem === 'todas'}">Todas</button></div>` : '';
+  return `<section class="semana">
+    <div class="card sem-card"><div class="card-h"><div><h2>Sua semana</h2><p class="sub">O que vence até ${esc(dataBR(fim).slice(0, 5))}${itens.length ? ` · ${itens.length} ${itens.length === 1 ? 'tarefa' : 'tarefas'}` : ''}</p></div>${filtro}</div><div class="sem-lista">${lista}</div></div>
+    <div class="card sem-card"><div class="card-h"><div><h2>Esperando o cliente</h2><p class="sub">${espera.length ? `${espera.length} ${espera.length === 1 ? 'aprovação' : 'aprovações'} sem resposta` : 'Tudo respondido'}</p></div></div><div class="sem-lista">${listaEsp}</div></div>
+  </section>`;
+}
 
 const wave = '<svg class="wave" viewBox="0 0 120 54" fill="none" aria-hidden="true"><path d="M4 40c10-2 12-26 24-26s10 30 22 30 12-34 26-34 12 24 22 24 12-8 18-12" stroke="#23BB84" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
@@ -15,7 +57,7 @@ function gauge(pct) {
 
 export default {
   titulo: () => `Oi, ${store.nomeUsuario() || 'Bôdhi'}`,
-  sub: () => 'Aqui está o resumo da operação de hoje.',
+  sub: () => 'Sua semana primeiro; os números da operação logo abaixo.',
 
   render() {
     const m = metricas();
@@ -55,7 +97,7 @@ export default {
         <div class="li-r"><b class="num" style="font:700 15px var(--ui)">${valor}${p.tipo === 'recorrente' ? '<small style="font:400 12px var(--ui);color:var(--ink-2)"> /mês</small>' : ''}</b></div></div>`;
     }).join('') || '<p class="lbl">Nenhuma proposta aguardando resposta.</p>';
 
-    return `<div class="grid">
+    return `${semana()}<div class="grid">
       <div class="card stat">
         <div><div class="lbl">Receita recorrente</div><div class="big num">${brl(m.mrr)}<small style="font:400 13px var(--ui);color:var(--ink-2)"> /mês</small></div><div class="hint">${m.ativos.length} clientes fixos</div></div>
         <div class="minibars" aria-hidden="true">${alturas}</div>
@@ -128,5 +170,8 @@ export default {
       <div><p style="font-size:14.5px">${esc(msg)}</p><button class="btn sec sm" style="margin-top:12px" data-act="ir" data-rota="financeiro">Ver como conectar</button></div></div>`;
   },
 
-  acoes: {},
+  acoes: {
+    'semana-abrir': (el) => abrirTarefa(store.obter('conteudo', el.dataset.id)),
+    'semana-quem': (el) => { try { localStorage.setItem(CHAVE_SEMANA, el.dataset.v); } catch { /* vale até recarregar */ } window.dispatchEvent(new Event('atualizar-tela')); },
+  },
 };

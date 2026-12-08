@@ -1699,3 +1699,28 @@ textarea.ft-titulo{resize:none;overflow:hidden;display:block}
   .kv .v,.kv dd{overflow-wrap:anywhere}
   .docbtns .btn{max-width:100%;white-space:normal;text-align:left;height:auto}
 }
+/* Início: "Sua semana" e "Esperando o cliente" antes dos números da operação */
+.semana{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+.sem-card{display:flex;flex-direction:column;min-width:0}
+.sem-card .card-h{align-items:flex-start}
+.sem-lista{display:grid;gap:6px;max-height:430px;overflow:auto;margin-top:4px}
+.sem-dia{display:grid;gap:4px}
+.sem-dia+.sem-dia{margin-top:8px}
+.sem-dia h4{margin:0 0 2px;font:700 12px var(--ui);color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em}
+.sem-dia h4 span{color:var(--ink-3);margin-left:4px}
+.sem-dia.atras h4{color:var(--coral-ink)}
+.sem-it{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:var(--canvas);border-radius:12px;padding:9px 12px;cursor:pointer;font:inherit;color:var(--ink)}
+.sem-it:hover{background:var(--pet-s)}
+.sem-it .fm-dot{flex:none;margin:0}
+.sem-t{display:grid;min-width:0;flex:1}
+.sem-t b{font:700 13.5px var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sem-t small{font:400 12px var(--ui);color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sem-it .chip{flex:none;font-size:11px}
+.sem-esp{flex:none;font:700 11.5px var(--ui);color:#7A5B1E;background:#F3E9D3;border-radius:99px;padding:3px 9px;white-space:nowrap}
+.sem-esp.forte{color:var(--coral-ink);background:var(--coral-s)}
+.sem-vazio{color:var(--ink-3);font-size:13.5px;margin:6px 0}
+.sem-seg{flex:none}
+.peca-espera{display:flex;align-items:center;gap:5px;margin-top:6px;font:700 11.5px var(--ui);color:#7A5B1E}
+.peca-espera svg{width:12px;height:12px}
+.peca-espera.forte{color:var(--coral-ink)}
+@media (max-width:860px){.semana{grid-template-columns:minmax(0,1fr)}.sem-lista{max-height:none}}
