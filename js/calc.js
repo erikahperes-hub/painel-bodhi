@@ -1,7 +1,7 @@
-import { store } from './store.js?v=230';
-import { sum, diasAte, diasTxt, dataBR } from './util.js?v=230';
-import { atrasada } from './conteudo.js?v=230';
-import { igApi } from './instagram-api.js?v=230';
+import { store } from './store.js?v=231';
+import { sum, diasAte, diasTxt, dataBR } from './util.js?v=231';
+import { atrasada } from './conteudo.js?v=231';
+import { igApi } from './instagram-api.js?v=231';
 
 export function faixaProposta(p) {
   const valores = (p.pacotes || []).map((x) => Number(x.preco) || 0).filter((v) => v > 0);

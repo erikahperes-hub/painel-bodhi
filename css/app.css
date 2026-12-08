@@ -1651,3 +1651,51 @@ html[data-modo="noturno"] .chip.collab,html[data-modo="noturno"] .cal-collab{bac
 .ig-ok svg{width:12px;height:12px;stroke-width:2.6}
 .ig-grade.story .ig-ap-tag{left:10px;right:10px;bottom:10px}
 .ig-tile:has(.ig-ok) .ig-st{display:none}
+/* Título da tarefa em várias linhas (nome longo aparece inteiro) */
+textarea.ft-titulo{resize:none;overflow:hidden;display:block}
+/* Topo da tarefa no celular: tudo mais compacto, para o conteúdo aparecer logo */
+@media (max-width:700px){
+  .ft-top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 8px;padding:10px 12px 4px}
+  .ft-id{display:contents}
+  .ft-eyebrow{grid-column:1;grid-row:1;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;white-space:nowrap;margin:0;gap:6px;font-size:12.5px}
+  .ft-eyebrow::-webkit-scrollbar{display:none}
+  .ft-pontos{flex-wrap:nowrap}
+  .ft-pontos .chip{font-size:11.5px;padding:3px 9px}
+  .ft-topo-d{grid-column:2;grid-row:1;gap:4px}
+  .ft-topo-d .iconbtn,.ft-topo-d .ft-ib{width:34px;height:34px;font-size:15px}
+  .ft-env{padding:7px 9px;margin-right:0}
+  .ft-linha{grid-column:1/-1;grid-row:2;gap:10px;align-items:flex-start}
+  .ft-chk-l{display:none}
+  .ft-chk{width:30px;height:30px;border-width:2px;margin-top:4px}
+  .ft-chk svg{width:16px;height:16px}
+  .ft-titulo{font-size:19px;line-height:1.25;padding:4px 6px}
+  .ft-jor{padding:2px 12px 10px;gap:8px}
+  .ft-passos button{padding:3px 8px 3px 3px;gap:6px;font-size:12.5px;white-space:nowrap}
+  .ft-passos i{width:22px;height:22px}
+  .ft-passos li+li::before{width:8px}
+  .ft-acoes{width:100%}
+  .ft-acoes .btn{flex:1 1 auto;justify-content:center}
+}
+/* Celular: a busca encolhe para o sino caber na tela (antes a página "escorregava" 29 px para o lado) */
+@media (max-width:860px){
+  html .head-r{min-width:0}
+  html .head-r .search{flex:1 1 0;min-width:0;width:auto}
+  html .search-box{min-width:0}
+  html #q{min-width:0;width:100%}
+  html .head-r .rel{flex:none}
+}
+/* Navegação no celular: cabeçalho enxuto, números em 2 colunas e fichas sem vazar da tela */
+@media (max-width:700px){
+  .shell{row-gap:10px;padding-top:10px}
+  .logo-cell .logo-svg{width:64px}
+  html .head-t h1,html[data-visual="novo"] .head-t h1{font-size:22px}
+  html .head-t p#s{display:none}
+  .head{gap:10px}
+  html .grid:has(> .stat):not(:has(> :not(.stat))){grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  html .grid:has(> .stat):not(:has(> :not(.stat))) > .stat,html[data-visual="novo"] .grid:has(> .stat):not(:has(> :not(.stat))) > .stat{min-height:0;padding:12px 14px;gap:6px;border-radius:18px}
+  html .grid:has(> .stat):not(:has(> :not(.stat))) > .stat .big,html[data-visual="novo"] .grid:has(> .stat):not(:has(> :not(.stat))) > .stat .big{font-size:24px;margin:2px 0 0}
+  html .grid:has(> .stat):not(:has(> :not(.stat))) > .stat .hint,html .grid:has(> .stat):not(:has(> :not(.stat))) > .stat .stat-ic,html[data-visual="novo"] .grid:has(> .stat):not(:has(> :not(.stat))) > .stat .hint,html[data-visual="novo"] .grid:has(> .stat):not(:has(> :not(.stat))) > .stat .stat-ic{display:none}
+  .kv{grid-template-columns:minmax(0,1fr)}
+  .kv .v,.kv dd{overflow-wrap:anywhere}
+  .docbtns .btn{max-width:100%;white-space:normal;text-align:left;height:auto}
+}

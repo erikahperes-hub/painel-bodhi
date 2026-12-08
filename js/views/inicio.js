@@ -1,8 +1,8 @@
-import { store } from '../store.js?v=230';
-import { metricas, alertas, faixaProposta } from '../calc.js?v=230';
-import { brl, esc, dataBR, diasTxt, diasAte } from '../util.js?v=230';
-import { ic } from '../icons.js?v=230';
-import { asaas } from '../asaas.js?v=230';
+import { store } from '../store.js?v=231';
+import { metricas, alertas, faixaProposta } from '../calc.js?v=231';
+import { brl, esc, dataBR, diasTxt, diasAte } from '../util.js?v=231';
+import { ic } from '../icons.js?v=231';
+import { asaas } from '../asaas.js?v=231';
 
 const wave = '<svg class="wave" viewBox="0 0 120 54" fill="none" aria-hidden="true"><path d="M4 40c10-2 12-26 24-26s10 30 22 30 12-34 26-34 12 24 22 24 12-8 18-12" stroke="#23BB84" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 

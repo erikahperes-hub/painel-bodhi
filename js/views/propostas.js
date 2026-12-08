@@ -1,9 +1,9 @@
-import { store } from '../store.js?v=230';
-import { metricas, faixaProposta } from '../calc.js?v=230';
-import { brl, esc, toast, urlSegura } from '../util.js?v=230';
-import { ic, flor } from '../icons.js?v=230';
-import { formulario, confirmar } from '../ui.js?v=230';
-import { gerarProposta } from '../docs/proposta.js?v=230';
+import { store } from '../store.js?v=231';
+import { metricas, faixaProposta } from '../calc.js?v=231';
+import { brl, esc, toast, urlSegura } from '../util.js?v=231';
+import { ic, flor } from '../icons.js?v=231';
+import { formulario, confirmar } from '../ui.js?v=231';
+import { gerarProposta } from '../docs/proposta.js?v=231';
 
 const STATUS = {
   rascunho: ['mute', 'Rascunho'],

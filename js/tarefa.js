@@ -1,12 +1,12 @@
-import { store } from './store.js?v=230';
-import { esc, toast, dataBR, urlSegura, diasAte } from './util.js?v=230';
-import { ic } from './icons.js?v=230';
-import { confirmar, abrirGaveta, abrirModal } from './ui.js?v=230';
-import { ETAPAS, FORMATOS, REDES, atrasada } from './conteudo.js?v=230';
-import { idDrive, avisoLinkDrive, urlAbrir, urlBaixar, urlImagem, urlPlayer } from './drive.js?v=230';
-import { escolherDaPasta } from './drive-escolher.js?v=230';
-import { prepararGoogle, tokenValido, entrarGoogle, pastaDestino, enviarArquivo, nomeDoArquivo, compartilharPublico } from './drive-envio.js?v=230';
-import { config } from './config.js?v=230';
+import { store } from './store.js?v=231';
+import { esc, toast, dataBR, urlSegura, diasAte } from './util.js?v=231';
+import { ic } from './icons.js?v=231';
+import { confirmar, abrirGaveta, abrirModal } from './ui.js?v=231';
+import { ETAPAS, FORMATOS, REDES, atrasada } from './conteudo.js?v=231';
+import { idDrive, avisoLinkDrive, urlAbrir, urlBaixar, urlImagem, urlPlayer } from './drive.js?v=231';
+import { escolherDaPasta } from './drive-escolher.js?v=231';
+import { prepararGoogle, tokenValido, entrarGoogle, pastaDestino, enviarArquivo, nomeDoArquivo, compartilharPublico } from './drive-envio.js?v=231';
+import { config } from './config.js?v=231';
 
 // Ficha da tarefa de conteúdo. Pensada para o dia a dia de quem cria posts:
 //  - em cima, o caminho da tarefa (planejamento até publicado) com o próximo passo em destaque;
@@ -91,7 +91,7 @@ export function abrirTarefa(p = null, padrao = {}) {
     return `<header class="ft-top">
       <div class="ft-id">
         ${eyebrow(t)}
-        <div class="ft-linha">${marca(t)}<input class="ft-titulo" data-campo="titulo" value="${esc(t.titulo || '')}" placeholder="Título da tarefa" aria-label="Título da tarefa" maxlength="200"></div>
+        <div class="ft-linha">${marca(t)}<textarea class="ft-titulo" data-campo="titulo" rows="1" placeholder="Título da tarefa" aria-label="Título da tarefa" maxlength="200">${esc(t.titulo || '')}</textarea></div>
       </div>
       <div class="ft-topo-d"><span class="ft-salvo" data-salvo aria-live="polite"></span>${id ? `<button type="button" class="btn pri sm ft-env" data-t="enviar" title="Gera o link para o cliente aprovar só esta tarefa">${ic('send')}<span>Enviar ao cliente</span></button>` : ''}${nav}${id ? `<button type="button" class="iconbtn ft-ib" data-t="arquivar" aria-label="${atual().arquivada ? 'Restaurar tarefa' : 'Arquivar tarefa'}" title="${atual().arquivada ? 'Restaurar tarefa (volta para o quadro e o calendário)' : 'Arquivar tarefa (some do quadro, do calendário e do feed, e dá para restaurar)'}">${ic('arquivo')}</button>` : ''}${id ? `<button type="button" class="iconbtn ft-ib" data-t="excluir" aria-label="Excluir tarefa" title="Excluir tarefa">${ic('trash')}</button>` : ''}<button type="button" class="iconbtn ft-ib" data-t="fechar" aria-label="Fechar" title="Fechar (Esc)">${ic('x')}</button></div>
     </header>`;
