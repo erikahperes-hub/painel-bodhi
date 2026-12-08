@@ -1,19 +1,35 @@
-import { store } from '../store.js?v=238';
-import { alertas } from '../calc.js?v=238';
-import { esc, dataBR, hojeISO, toast } from '../util.js?v=238';
-import { ic } from '../icons.js?v=238';
-import { FORMATOS, etapaDe, pecas, diasEsperando, textoEspera, prazoAjuste } from '../conteudo.js?v=238';
-import { abrirTarefa } from '../tarefa.js?v=238';
+import { store } from '../store.js?v=239';
+import { alertas } from '../calc.js?v=239';
+import { esc, dataBR, hojeISO, toast } from '../util.js?v=239';
+import { ic } from '../icons.js?v=239';
+import { FORMATOS, etapaDe, pecas, diasEsperando, textoEspera, prazoAjuste, meuNome } from '../conteudo.js?v=239';
+import { abrirTarefa } from '../tarefa.js?v=239';
+import { alertaHTML } from '../ui.js?v=239';
+
+// Lembrete pelo WhatsApp para o cliente que não responde a aprovação. O número vem do campo WhatsApp do cliente
+// (ou do Contato principal); sem número, o WhatsApp abre para escolher o contato.
+const foneCliente = (c) => {
+  const m = String(c?.whatsapp || '').replace(/\D/g, '') || (String(c?.contato || '').match(/(?:\+?55[\s-]*)?\(?\d{2}\)?[\s-]*9?\s*\d{4}[\s-]?\d{4}/)?.[0] || '').replace(/\D/g, '');
+  if (m.length === 10 || m.length === 11) return '55' + m;
+  return m.length >= 12 && m.length <= 13 ? m : '';
+};
+async function lembrarCliente(clienteId, n) {
+  const c = store.obter('cliente', clienteId);
+  // A janela abre já no clique (o iPhone bloqueia janela aberta depois de esperar o link).
+  const w = window.open('', '_blank');
+  try {
+    const token = await store.linkAprovacao(clienteId);
+    const link = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}a#${token}`;
+    const msg = `Oi! Passando para lembrar ${Number(n) > 1 ? `dos ${n} conteúdos que estão` : 'do conteúdo que está'} esperando a sua aprovação: ${link}`;
+    const url = `https://wa.me/${foneCliente(c)}?text=${encodeURIComponent(msg)}`;
+    if (w) { w.opener = null; w.location.href = url; } else location.href = url;
+  } catch (err) { w?.close(); throw err; }
+}
 
 // "Sua semana": o que vence nos próximos 7 dias (e o que já atrasou) e o que está esperando o cliente responder.
 // O filtro Minhas / Todas fica gravado neste navegador.
 const CHAVE_SEMANA = 'bodhi.semana-quem';
 const lerQuem = () => { try { return localStorage.getItem(CHAVE_SEMANA) === 'todas' ? 'todas' : 'minhas'; } catch { return 'minhas'; } };
-const sem = (x) => String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
-const meuNome = () => {
-  const n = store.nomeUsuario() || (store.emailUsuario() || '').split('@')[0];
-  return ['Érika', 'Milena'].find((r) => sem(r) === sem(n) || sem(n).startsWith(sem(r))) || '';
-};
 const isoMais = (dias) => { const d = new Date(); d.setDate(d.getDate() + dias); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const rotuloDia = (iso, hoje) => {
   if (iso < hoje) return 'Atrasadas';
@@ -89,9 +105,7 @@ export default {
     // O Início é só o trabalho da semana. Números de dinheiro ficam no Financeiro; clientes, propostas e contratos nas telas deles.
     // "Pede atenção" fica, sem tarefas atrasadas e ajustes: já estão em "Sua semana" (o ajuste entra pelo prazo de devolver).
     const al = alertas().filter((a) => !['Tarefa atrasada', 'Ajuste pedido', 'Ajuste no planejamento'].includes(a.tag));
-    const listaAl = al.slice(0, 8).map((a) => `<div class="li click" data-act="ir" data-rota="${a.rota}" data-ref="${esc(a.ref || '')}">
-      <span class="li-ic ${a.tipo === 'warn' ? 'ic-coral' : a.tipo === 'info' ? 'ic-pet' : 'ic-graf'}">${ic(a.icone)}</span>
-      <div class="li-t"><b>${esc(a.titulo)}</b><span>${esc(a.texto)}</span></div></div>`).join('');
+    const listaAl = al.slice(0, 8).map(alertaHTML).join('');
     return `${semana()}
     <div class="card ini-atencao">
       <div class="card-h"><div><h2>Pede atenção agora</h2><p class="sub">${al.length ? `${al.length} ${al.length === 1 ? 'ponto' : 'pontos'} em aberto: contratos, propostas, Instagram e pendências` : 'Tudo em dia'}</p></div></div>
@@ -121,6 +135,7 @@ export default {
     'nota-amanha': (el) => salvarNota(el.dataset.id, { dia: isoMais(1) }),
     'nota-hoje': (el) => salvarNota(el.dataset.id, { dia: hojeISO() }),
     'nota-x': (el) => { const n = store.obter('anotacao', el.dataset.id); if (n && n.dono === dono()) store.remover('anotacao', n.id); },
+    'lembrar-cliente': (el) => lembrarCliente(el.dataset.id, el.dataset.n),
     'semana-abrir': (el) => abrirTarefa(store.obter('conteudo', el.dataset.id)),
     'semana-quem': (el) => { try { localStorage.setItem(CHAVE_SEMANA, el.dataset.v); } catch { /* vale até recarregar */ } window.dispatchEvent(new Event('atualizar-tela')); },
   },

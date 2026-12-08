@@ -1,5 +1,5 @@
-import { logo } from '../logo.js?v=238';
-import { esc, brl, extenso, dataBR, dataExtenso, parseData } from '../util.js?v=238';
+import { logo } from '../logo.js?v=239';
+import { esc, brl, extenso, dataBR, dataExtenso, parseData } from '../util.js?v=239';
 
 // Monta o contrato a partir só dos dados recebidos (sem ler o painel). Usado pelo painel (Contratos)
 // e pela página do cliente (assinar.html), para os dois mostrarem exatamente o mesmo texto.
@@ -53,12 +53,23 @@ export function variaveisContrato(c, empresa = {}) {
     objeto: c.objeto || '', escopo: (c.escopo || []).join('; '),
     inicio: ini, fim, prazo_meses: meses || '',
     valor: c.valor ? brl(c.valor) : '', valor_extenso: c.valor ? extenso(c.valor) : '',
-    dia_pagamento: c.diaPagamento || '', forma_pagamento: c.formaPagamento || '',
+    dia_pagamento: c.diaPagamento || '', forma_pagamento: c.formaPagamento || '', condicoes_pagamento: c.condicoesPagamento || '',
     carencia: c.diasCarencia ? `${c.diasCarencia} dias úteis` : '', multa_atraso: c.multaAtrasoPct ?? '', juros_atraso: c.jurosAtrasoPct ?? '',
     aviso_previo: c.avisoPrevioDias || '', propriedade: c.propriedade || '',
     permanencia: c.permanenciaMinimaMeses || '', multa_rescisoria: c.multaRescisoria || '', reajuste: c.reajuste || '',
     foro: c.foro || '',
   };
+}
+
+// Projeto avulso: prazo e pagamento mudam de texto, e saem as cláusulas que só fazem sentido no mensal.
+const PROJETO = {
+  vigencia: { titulo: 'Do prazo', texto: 'O projeto será realizado de {{inicio}} a {{fim}}, e o contrato se encerra com a entrega dos serviços descritos acima.' },
+  pagamento: { titulo: 'Do valor e do pagamento', texto: 'Pelos serviços prestados, a CONTRATANTE pagará à CONTRATADA o valor total de {{valor}} ({{valor_extenso}}), {{condicoes_pagamento}}, por {{forma_pagamento}}.' },
+};
+const SO_MENSAL = ['permanencia', 'multa', 'reajuste'];
+export function clausulasDoContrato(c, modelo) {
+  if (c.tipo !== 'avulso') return modelo.clausulas;
+  return modelo.clausulas.filter((cl) => !SO_MENSAL.includes(cl.id)).map((cl) => (PROJETO[cl.id] ? { ...cl, ...PROJETO[cl.id] } : cl));
 }
 
 const preencher = (txt, v) => String(txt).replace(/\{\{(\w+)\}\}/g, (_, k) => (k in v && v[k] !== '' && v[k] !== null ? String(v[k]) : `[${k}]`));
@@ -79,7 +90,8 @@ export function montarContrato(c, empresa, modelo, assinaturas = null) {
   const v = variaveisContrato(c, empresa);
   const escopo = c.escopo || [];
   let n = 0;
-  const clausulas = modelo.clausulas.filter((cl) => !cl.quando || (v[cl.quando] !== '' && v[cl.quando] != null)).map((cl) => {
+  const lista = clausulasDoContrato(c, modelo);
+  const clausulas = lista.filter((cl) => !cl.quando || (v[cl.quando] !== '' && v[cl.quando] != null)).map((cl) => {
     n += 1;
     return `<section class="cl"><h2>Cláusula ${n}ª. ${esc(cl.titulo)}</h2>${textoHTML(cl.texto, v, escopo)}</section>`;
   }).join('');
@@ -110,7 +122,7 @@ export function montarContrato(c, empresa, modelo, assinaturas = null) {
   const texto = [
     'CONTRATO DE PRESTAÇÃO DE SERVIÇOS',
     preencher(modelo.preambulo, v),
-    ...(() => { let k = 0; return modelo.clausulas.filter((cl) => !cl.quando || (v[cl.quando] !== '' && v[cl.quando] != null)).map((cl) => {
+    ...(() => { let k = 0; return lista.filter((cl) => !cl.quando || (v[cl.quando] !== '' && v[cl.quando] != null)).map((cl) => {
       k += 1;
       const corpo = String(cl.texto).split('\n').map((l) => l.trim()).filter(Boolean).map((l) => (l === '{{escopo}}' ? escopo.map((e) => `- ${e}`).join('\n') : preencher(l, v))).join('\n');
       return `Cláusula ${k}ª. ${cl.titulo}\n${corpo}`;

@@ -1,7 +1,7 @@
-import { store } from './store.js?v=238';
-import { sum, diasAte, diasTxt, dataBR } from './util.js?v=238';
-import { atrasada } from './conteudo.js?v=238';
-import { igApi } from './instagram-api.js?v=238';
+import { store } from './store.js?v=239';
+import { sum, diasAte, diasTxt, dataBR } from './util.js?v=239';
+import { atrasada, eMinha, prazoAjuste, aprovadoEm, diasEsperando } from './conteudo.js?v=239';
+import { igApi } from './instagram-api.js?v=239';
 
 export function faixaProposta(p) {
   const valores = (p.pacotes || []).map((x) => Number(x.preco) || 0).filter((v) => v > 0);
@@ -130,7 +130,7 @@ export function metricas() {
 
   const contratos = store.todos('contrato');
   const vigentes = contratos
-    .filter((c) => c.fim && diasAte(c.fim) !== null && diasAte(c.fim) >= -30)
+    .filter((c) => c.tipo !== 'avulso' && c.fim && diasAte(c.fim) !== null && diasAte(c.fim) >= -30)
     .sort((a, b) => a.fim.localeCompare(b.fim));
   const renovacao = vigentes[0] ? { contrato: vigentes[0], dias: diasAte(vigentes[0].fim) } : null;
 
@@ -150,7 +150,7 @@ export function alertas() {
   const lista = [];
   const cli = (id) => store.obter('cliente', id);
 
-  m.contratos.forEach((c) => {
+  m.contratos.filter((c) => c.tipo !== 'avulso').forEach((c) => {
     const d = diasAte(c.fim);
     if (d !== null && d <= 60 && d >= -30) {
       const nome = cli(c.clienteId)?.nome || c.contratanteNome || 'Contrato';
@@ -177,19 +177,39 @@ export function alertas() {
     lista.push({ nivel: 2, tipo: 'info', tag: 'Aguardando retorno', icone: 'send', rota: 'propostas', ref: p.id,
       titulo: p.clienteNome, texto: `${p.titulo}: proposta enviada, aguardando resposta.` });
   });
+  const esperando = new Map();
   store.todos('conteudo').filter((p) => !p.arquivada).forEach((p) => {
     const nome = cli(p.clienteId)?.nome || 'Cliente';
+    const ate = prazoAjuste(p);
+    const devolver = ate ? ` Devolver até ${dataBR(ate).slice(0, 5)}.` : '';
+    const comPrazo = (t) => (devolver ? String(t).replace(/[\s.]*$/, '.') + devolver : t);
+    // Cliente sem responder há 3 dias ou mais: junta por cliente, para um lembrete só.
+    const d = diasEsperando(p);
+    if (d !== null && d >= 3 && p.clienteId) { const g = esperando.get(p.clienteId) || { n: 0, dias: 0 }; g.n += 1; g.dias = Math.max(g.dias, d); esperando.set(p.clienteId, g); }
+    // Os avisos de ajuste e de aprovação vão para a responsável pela tarefa.
+    if (!eMinha(p)) return;
+    // Aprovado pelo cliente nos últimos 3 dias e ainda não publicado: hora de agendar.
+    const apr = p.etapa === 'aprovado' && !p.concluida ? aprovadoEm(p) : '';
+    if (apr && Date.now() - new Date(apr).getTime() < 3 * 864e5) {
+      lista.push({ nivel: 1, tipo: 'info', tag: 'Aprovado', icone: 'check', rota: 'conteudo', ref: p.clienteId, tarefa: p.id,
+        titulo: `${nome}: ${p.titulo}`, texto: 'o cliente aprovou. Pode agendar a publicação.' });
+    }
     if (p.planejamento === 'ajustes') {
       lista.push({ nivel: 1, tipo: 'warn', tag: 'Ajuste no planejamento', icone: 'edit', rota: 'conteudo', ref: p.clienteId,
-        titulo: `${nome}: ${p.titulo}`, texto: p.ajustePlano ? `pediu ajuste no planejamento: ${p.ajustePlano}` : 'o cliente pediu ajuste no planejamento desta tarefa.' });
+        titulo: `${nome}: ${p.titulo}`, texto: comPrazo(p.ajustePlano ? `pediu ajuste no planejamento: ${p.ajustePlano}` : 'o cliente pediu ajuste no planejamento desta tarefa.'), tarefa: p.id });
     }
     if (p.etapa === 'ajustes') {
       lista.push({ nivel: 1, tipo: 'warn', tag: 'Ajuste pedido', icone: 'edit', rota: 'conteudo', ref: p.clienteId,
-        titulo: `${nome}: ${p.titulo}`, texto: p.ajuste ? `pediu ajuste: ${p.ajuste}` : 'o cliente pediu ajuste nesta tarefa.' });
+        titulo: `${nome}: ${p.titulo}`, texto: comPrazo(p.ajuste ? `pediu ajuste: ${p.ajuste}` : 'o cliente pediu ajuste nesta tarefa.'), tarefa: p.id });
     } else if (atrasada(p)) {
       lista.push({ nivel: 1, tipo: 'warn', tag: 'Tarefa atrasada', icone: 'calendar', rota: 'conteudo', ref: p.clienteId,
-        titulo: `${nome}: ${p.titulo}`, texto: `passou da data de publicação (${dataBR(p.publicar)}).` });
+        titulo: `${nome}: ${p.titulo}`, texto: `passou da data de publicação (${dataBR(p.publicar)}).`, tarefa: p.id });
     }
+  });
+  esperando.forEach((g, clienteId) => {
+    lista.push({ nivel: 1, tipo: 'warn', tag: 'Sem resposta', icone: 'send', rota: 'conteudo', ref: clienteId,
+      titulo: cli(clienteId)?.nome || 'Cliente', texto: `${g.n === 1 ? '1 conteúdo espera' : `${g.n} conteúdos esperam`} aprovação há ${g.dias} dias.`,
+      botao: { act: 'lembrar-cliente', id: clienteId, n: g.n, rotulo: 'Lembrar no WhatsApp' } });
   });
   // Instagram dos clientes: leitura automática com problema, parada, ou autorização perto de vencer.
   igApi.conexoes().forEach((x) => {

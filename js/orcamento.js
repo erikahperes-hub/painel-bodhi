@@ -169,11 +169,13 @@ async function responderLocal(token, acao, d) {
     const reg = painel.registros || (painel.registros = []);
     const emp = { razao: r.dados.razao, cnpj: r.dados.documento, endereco: r.dados.endereco, representante: rep };
     let cli = t.clienteId && reg.find((x) => x.kind === 'cliente' && x.id === t.clienteId);
-    if (cli) cli.data = { ...cli.data, status: 'ativo', mensalidade: valor, inicio: cli.data.inicio || t.contrato?.inicio, empresa: { ...(cli.data.empresa || {}), ...emp } };
+    const avulso = t.contrato?.tipo === 'avulso';
+    if (cli && avulso) cli.data = { ...cli.data, empresa: { ...(cli.data.empresa || {}), ...emp } };
+    else if (cli) cli.data = { ...cli.data, status: 'ativo', mensalidade: valor, inicio: cli.data.inicio || t.contrato?.inicio, empresa: { ...(cli.data.empresa || {}), ...emp } };
     else {
       const id = 'c' + tokenLongo(11);
-      cli = { kind: 'cliente', id, data: { id, nome: t.proposta?.clienteNome || r.dados.razao, status: 'ativo', modelo: 'recorrente', mensalidade: valor, inicio: t.contrato?.inicio,
-        contato: [r.dados.representante, r.dados.email, r.dados.whatsapp].filter(Boolean).join(' · '), escopo: t.contrato?.escopo || [], empresa: emp, criadoEm: agora() } };
+      cli = { kind: 'cliente', id, data: { id, nome: t.proposta?.clienteNome || r.dados.razao, status: 'ativo', modelo: avulso ? 'pontual' : 'recorrente', mensalidade: valor, inicio: t.contrato?.inicio,
+        contato: [r.dados.representante, r.dados.email, r.dados.whatsapp].filter(Boolean).join(' · '), whatsapp: r.dados.whatsapp || '', escopo: t.contrato?.escopo || [], empresa: emp, criadoEm: agora() } };
       reg.push(cli);
     }
     const kid = 'k' + tokenLongo(11);

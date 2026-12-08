@@ -1,5 +1,5 @@
-import { store } from './store.js?v=238';
-import { diasAte } from './util.js?v=238';
+import { store } from './store.js?v=239';
+import { diasAte } from './util.js?v=239';
 
 // Etapas do caminho de cada tarefa de conteúdo, na ordem em que acontecem.
 export const ETAPAS = [
@@ -93,6 +93,18 @@ export const prazoAjuste = (p) => {
   if (p.prazoAjuste && (!diaPedido || p.prazoAjuste >= diaPedido)) return p.prazoAjuste;
   return desde ? maisDiasUteis(desde, 2) : null;
 };
+// Quem está usando o painel, como aparece no campo Responsável da tarefa ('' quando não dá para saber, como no teste local).
+const semAcento = (x) => String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+export const meuNome = () => {
+  const n = store.nomeUsuario() || (store.emailUsuario() || '').split('@')[0];
+  return ['Érika', 'Milena'].find((r) => semAcento(r) === semAcento(n) || semAcento(n).startsWith(semAcento(r))) || '';
+};
+// Aviso de tarefa vai para quem é responsável; sem responsável (ou sem saber quem está usando), vai para todas.
+export const eMinha = (p) => { const eu = meuNome(); return !eu || !p.responsavel || p.responsavel === eu; };
+
+// Quando o cliente aprovou o conteúdo pela última vez (Histórico do link de aprovação), ou ''.
+export const aprovadoEm = (p) => (p.historico || []).filter((h) => h.acao === 'aprovar').map((h) => h.quando).filter(Boolean).sort().pop() || '';
+
 export const pecasArquivadas =() => store.todos('conteudo').filter((p) => p.arquivada);
 
 export const pecasDoCliente = (clienteId) => pecas().filter((p) => p.clienteId === clienteId);

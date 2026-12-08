@@ -1,10 +1,10 @@
-import { config } from './config.js?v=238';
-import { logo } from './logo.js?v=238';
-import { esc, brl, dataBR } from './util.js?v=238';
-import { flor, ic } from './icons.js?v=238';
-import { verOrcamento, responderOrcamento, contratoDoOrcamento, valorDoOrcamento, cpfFmt } from './orcamento.js?v=238';
-import { montarContrato, CSS_CONTRATO, dataHoraBR } from './docs/contratoTexto.js?v=238';
-import { ligarPad } from './assinatura-pad.js?v=238';
+import { config } from './config.js?v=239';
+import { logo } from './logo.js?v=239';
+import { esc, brl, dataBR } from './util.js?v=239';
+import { flor, ic } from './icons.js?v=239';
+import { verOrcamento, responderOrcamento, contratoDoOrcamento, valorDoOrcamento, cpfFmt } from './orcamento.js?v=239';
+import { montarContrato, CSS_CONTRATO, dataHoraBR } from './docs/contratoTexto.js?v=239';
+import { ligarPad } from './assinatura-pad.js?v=239';
 
 // Página pública da proposta: o cliente vê a proposta, aceita, preenche os dados e assina o contrato com o dedo.
 // Não tem login: o código do link (depois do #) identifica a proposta. O banco só entrega a cópia congelada que a
@@ -33,11 +33,16 @@ const ctr = () => t().contrato || {};
 const valor = () => valorDoOrcamento(t(), pacote ?? d.pacote);
 const zap = () => String(t().empresa?.whatsapp || '').replace(/\D/g, '');
 const linkZap = (msg) => (zap() ? `https://wa.me/${zap().length <= 11 ? '55' + zap() : zap()}?text=${encodeURIComponent(msg)}` : '');
+const projeto = () => ctr().tipo === 'avulso';
+const porMes = () => (projeto() ? '' : '/mês');
+// Mensal: "Contrato de 6 meses"; projeto: "Projeto de 10/01/2027 a 10/02/2027".
+const prazoTxt = () => (projeto() ? (ctr().inicio && ctr().fim ? `Projeto de ${dataBR(ctr().inicio)} a ${dataBR(ctr().fim)}` : '') : meses() ? `Contrato de ${meses()}` : '');
 const meses = () => ctr().prazoMeses ? `${ctr().prazoMeses} ${Number(ctr().prazoMeses) === 1 ? 'mês' : 'meses'}` : '';
-const pagamentoTxt = () => [ctr().formaPagamento ? ctr().formaPagamento.charAt(0).toUpperCase() + ctr().formaPagamento.slice(1) : '', ctr().diaPagamento ? `todo dia ${ctr().diaPagamento}` : ''].filter(Boolean).join(', ');
+const pagamentoTxt = () => [ctr().formaPagamento ? ctr().formaPagamento.charAt(0).toUpperCase() + ctr().formaPagamento.slice(1) : '', projeto() ? ctr().condicoesPagamento || '' : ctr().diaPagamento ? `todo dia ${ctr().diaPagamento}` : ''].filter(Boolean).join(', ');
 // Primeira cobrança: o primeiro dia de pagamento a partir do início do contrato.
 const primeiraCobranca = () => {
-  const c = ctr(); const dia = Number(c.diaPagamento); if (!c.inicio || !dia) return '';
+  const c = ctr(); if (projeto()) return '';
+  const dia = Number(c.diaPagamento); if (!c.inicio || !dia) return '';
   const [y, m, dd] = c.inicio.split('-').map(Number); const d1 = new Date(y, m - 1, dia);
   if (dd > dia) d1.setMonth(d1.getMonth() + 1);
   return d1.toLocaleDateString('pt-BR');
@@ -87,8 +92,8 @@ function telaProposta() {
   const p = prop();
   const alt = p.pacotesModo === 'alternativas' && (p.pacotes || []).length > 1;
   const sel = pacote ?? d.pacote;
-  const preco = alt ? '' : `<div class="orc-cx"><div class="orc-preco">${esc(brl(valor()))}<small> /mês</small></div><p class="orc-muted">${esc([meses() ? `Contrato de ${meses()}` : '', pagamentoTxt() ? `pagamento por ${pagamentoTxt()}` : ''].filter(Boolean).join(' · '))}</p></div>`;
-  const opcoes = alt ? `<h2>Escolha o pacote</h2><div class="orc-pacotes" role="radiogroup" aria-label="Pacotes">${p.pacotes.map((x, i) => `<label class="orc-pac${sel === i ? ' on' : ''}"><input type="radio" name="pacote" value="${i}"${sel === i ? ' checked' : ''}><span><b>${esc(x.nome)}</b>${x.desc ? `<small>${esc(x.desc)}</small>` : ''}</span><em>${esc(brl(x.preco))}<small>/mês</small></em></label>`).join('')}</div><p class="orc-muted">${esc([meses() ? `Contrato de ${meses()}` : '', pagamentoTxt() ? `pagamento por ${pagamentoTxt()}` : ''].filter(Boolean).join(' · '))}</p>` : '';
+  const preco = alt ? '' : `<div class="orc-cx"><div class="orc-preco">${esc(brl(valor()))}${projeto() ? '' : '<small> /mês</small>'}</div><p class="orc-muted">${esc([prazoTxt(), pagamentoTxt() ? `pagamento por ${pagamentoTxt()}` : ''].filter(Boolean).join(' · '))}</p></div>`;
+  const opcoes = alt ? `<h2>Escolha o pacote</h2><div class="orc-pacotes" role="radiogroup" aria-label="Pacotes">${p.pacotes.map((x, i) => `<label class="orc-pac${sel === i ? ' on' : ''}"><input type="radio" name="pacote" value="${i}"${sel === i ? ' checked' : ''}><span><b>${esc(x.nome)}</b>${x.desc ? `<small>${esc(x.desc)}</small>` : ''}</span><em>${esc(brl(x.preco))}${porMes() ? `<small>${porMes()}</small>` : ''}</em></label>`).join('')}</div><p class="orc-muted">${esc([prazoTxt(), pagamentoTxt() ? `pagamento por ${pagamentoTxt()}` : ''].filter(Boolean).join(' · '))}</p>` : '';
   const itens = (p.entregas || []).length ? `<h2>O que está incluso</h2><ul class="orc-lista">${p.entregas.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>` : '';
   const como = (p.operacao || []).length ? `<h2>Como funciona na prática</h2><ul class="orc-lista">${p.operacao.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>` : '';
   const pdf = /^https:\/\//.test(p.arquivoUrl || '') ? `<p><a class="orc-lnk" href="${esc(p.arquivoUrl)}" target="_blank" rel="noopener noreferrer">Ver a proposta completa</a></p>` : '';
@@ -121,9 +126,10 @@ function telaAceite() {
   const linhas = [
     ['Serviço', p.titulo],
     alt ? ['Pacote', p.pacotes?.[pacote ?? d.pacote]?.nome] : null,
-    ['Valor', valor() ? `${brl(valor())} por mês` : ''],
-    ['Prazo', meses()],
+    ['Valor', valor() ? `${brl(valor())}${projeto() ? ' (valor total)' : ' por mês'}` : ''],
+    ['Prazo', projeto() ? '' : meses()],
     ['Início', c.inicio ? dataBR(c.inicio) : ''],
+    ['Entrega', projeto() && c.fim ? dataBR(c.fim) : ''],
     ['Pagamento', pagamentoTxt()],
   ].filter((x) => x && x[1]);
   const corpo = `<div class="orc-eb">Confirme o combinado</div><h1>Está tudo certo?</h1>
@@ -171,8 +177,8 @@ function telaPronto() {
   const c = ctr();
   const passos = (prop().proximosPassos || []).length ? prop().proximosPassos : [
     'Reunião de início com a equipe',
-    primeiraCobranca() ? `Primeira cobrança em ${primeiraCobranca()}` : 'Primeira cobrança conforme o combinado',
-    'Primeiro planejamento para você aprovar',
+    primeiraCobranca() ? `Primeira cobrança em ${primeiraCobranca()}` : projeto() && ctr().condicoesPagamento ? `Pagamento: ${ctr().condicoesPagamento}` : 'Primeira cobrança conforme o combinado',
+    projeto() ? 'Primeiras entregas para você aprovar' : 'Primeiro planejamento para você aprovar',
   ];
   const z = linkZap(`Olá! Acabei de assinar o contrato com a Bôdhi Marketing (${d.dados?.razao || ''}).`);
   const bodhi = d.bodhi || [];

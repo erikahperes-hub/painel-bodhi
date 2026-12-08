@@ -1,8 +1,14 @@
-import { esc, toast, reduzirImagem, urlSegura } from './util.js?v=238';
-import { ic } from './icons.js?v=238';
-import { idDrive, avisoLinkDrive, urlAbrir } from './drive.js?v=238';
+import { esc, toast, reduzirImagem, urlSegura } from './util.js?v=239';
+import { ic } from './icons.js?v=239';
+import { idDrive, avisoLinkDrive, urlAbrir } from './drive.js?v=239';
 
 let pilha = [];
+
+// Uma linha de aviso (sino e "Pede atenção agora"). Aviso de tarefa abre a tarefa; os outros levam à tela certa.
+// a.botao (opcional): { act, id, n, rotulo } vira um botão próprio dentro da linha.
+export const alertaHTML = (a) => `<div class="li click" ${a.tarefa ? `data-act="semana-abrir" data-id="${esc(a.tarefa)}"` : `data-act="ir" data-rota="${esc(a.rota)}" data-ref="${esc(a.ref || '')}"`}>
+  <span class="li-ic ${a.tipo === 'warn' ? 'ic-coral' : a.tipo === 'info' ? 'ic-pet' : 'ic-graf'}">${ic(a.icone)}</span>
+  <div class="li-t"><b>${esc(a.titulo)}</b><span>${esc(a.texto)}</span>${a.botao ? `<button type="button" class="btn sec sm li-bt" data-act="${esc(a.botao.act)}" data-id="${esc(a.botao.id)}" data-n="${esc(a.botao.n || '')}">${ic('send')}${esc(a.botao.rotulo)}</button>` : ''}</div></div>`;
 
 export function abrirModal({ titulo, subtitulo = '', corpo = '', largo = false, aoAbrir, aoFechar }) {
   const ov = document.createElement('div');

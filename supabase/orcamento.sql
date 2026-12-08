@@ -1,5 +1,5 @@
 -- Proposta com aceite e assinatura do cliente (assinar.html). Cole no "SQL Editor" do Supabase e clique em Run.
--- Pode rodar de novo sem problema (versão 1).
+-- Pode rodar de novo sem problema (versão 2: aceita projeto avulso, além do contrato mensal).
 --
 -- Como funciona e por que é seguro:
 -- * A tabela "records" continua fechada: só as sócias leem e escrevem nela.
@@ -90,11 +90,13 @@ declare
   v_rep text;
   v_agora text := to_char(now() at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS"Z"');
   v_t jsonb;
+  v_avulso boolean;
 begin
   select * into v from orcamento_links where token = p_token and ativo for update;
   if v.token is null then return jsonb_build_object('ok', false, 'erro', 'link'); end if;
   if v.assinada_em is not null then return jsonb_build_object('ok', false, 'erro', 'assinado'); end if;
   v_t := v.termos;
+  v_avulso := coalesce(v_t->'contrato'->>'tipo', '') = 'avulso';
 
   if p_acao = 'conversar' then
     update orcamento_links set conversar_em = now(), conversar_msg = left(btrim(coalesce(v_d->>'msg', '')), 1000) where token = p_token;
@@ -157,9 +159,15 @@ begin
     where token = p_token;
 
     -- Ficha do cliente: atualiza a que já existe ou cria uma nova.
+    -- Projeto avulso com cliente que já existe: só completa os dados da empresa (não mexe em mensalidade nem status).
     v_cli := nullif(v_t->>'clienteId', '');
     v_existe := v_cli is not null and exists (select 1 from records where kind = 'cliente' and id = v_cli);
-    if v_existe then
+    if v_existe and v_avulso then
+      update records set updated_by = 'assinatura do cliente', data = data || jsonb_build_object(
+        'atualizadoEm', v_agora,
+        'empresa', coalesce(data->'empresa', '{}'::jsonb) || jsonb_build_object('razao', v.dados->>'razao', 'cnpj', v.dados->>'documento', 'endereco', v.dados->>'endereco', 'representante', v_rep))
+      where kind = 'cliente' and id = v_cli;
+    elsif v_existe then
       update records set updated_by = 'assinatura do cliente', data = data || jsonb_build_object(
         'status', 'ativo', 'mensalidade', v_valor, 'atualizadoEm', v_agora,
         'inicio', coalesce(nullif(data->>'inicio', ''), v_t->'contrato'->>'inicio'),
@@ -168,10 +176,12 @@ begin
     else
       v_cli := 'c' || substr(md5(random()::text || clock_timestamp()::text), 1, 11);
       insert into records (kind, id, data, updated_by) values ('cliente', v_cli, jsonb_build_object(
-        'id', v_cli, 'nome', coalesce(nullif(v_t->'proposta'->>'clienteNome', ''), v.dados->>'razao'), 'status', 'ativo', 'modelo', 'recorrente',
+        'id', v_cli, 'nome', coalesce(nullif(v_t->'proposta'->>'clienteNome', ''), v.dados->>'razao'), 'status', 'ativo', 'modelo', case when v_avulso then 'pontual' else 'recorrente' end,
         'mensalidade', v_valor, 'inicio', v_t->'contrato'->>'inicio',
         'contato', concat_ws(' · ', v.dados->>'representante', v.dados->>'email', nullif(v.dados->>'whatsapp', '')),
-        'pagamento', concat_ws(', ', 'Todo dia ' || (v_t->'contrato'->>'diaPagamento'), 'via ' || nullif(v_t->'contrato'->>'formaPagamento', '')),
+        'whatsapp', coalesce(v.dados->>'whatsapp', ''),
+        'pagamento', case when v_avulso then concat_ws(', ', nullif(v_t->'contrato'->>'condicoesPagamento', ''), 'via ' || nullif(v_t->'contrato'->>'formaPagamento', ''))
+                     else concat_ws(', ', 'Todo dia ' || (v_t->'contrato'->>'diaPagamento'), 'via ' || nullif(v_t->'contrato'->>'formaPagamento', '')) end,
         'escopo', coalesce(v_t->'contrato'->'escopo', '[]'::jsonb),
         'empresa', jsonb_build_object('razao', v.dados->>'razao', 'cnpj', v.dados->>'documento', 'endereco', v.dados->>'endereco', 'representante', v_rep),
         'criadoEm', v_agora, 'atualizadoEm', v_agora), 'assinatura do cliente');

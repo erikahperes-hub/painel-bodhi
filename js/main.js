@@ -1,25 +1,25 @@
-import { store } from './store.js?v=238';
-import { logo } from './logo.js?v=238';
-import { ic, flor } from './icons.js?v=238';
-import { esc, toast, debounce } from './util.js?v=238';
-import { alertas } from './calc.js?v=238';
-import { igApi } from './instagram-api.js?v=238';
-import { ligarDicas } from './dicas.js?v=238';
-import { buscar, htmlResultados } from './search.js?v=238';
-import { temModal, fecharTopo, formulario } from './ui.js?v=238';
+import { store } from './store.js?v=239';
+import { logo } from './logo.js?v=239';
+import { ic, flor } from './icons.js?v=239';
+import { esc, toast, debounce } from './util.js?v=239';
+import { alertas } from './calc.js?v=239';
+import { igApi } from './instagram-api.js?v=239';
+import { ligarDicas } from './dicas.js?v=239';
+import { buscar, htmlResultados } from './search.js?v=239';
+import { temModal, fecharTopo, formulario, alertaHTML } from './ui.js?v=239';
 
-import inicio from './views/inicio.js?v=238';
-import comercial from './views/comercial.js?v=238';
-import clientes from './views/clientes.js?v=238';
-import conteudo from './views/conteudo.js?v=238';
-import previa from './views/previa.js?v=238';
-import relatorio from './views/relatorio.js?v=238';
-import propostas from './views/propostas.js?v=238';
-import contratos from './views/contratos.js?v=238';
-import financeiro from './views/financeiro.js?v=238';
-import processo from './views/processo.js?v=238';
-import prospeccao from './views/prospeccao.js?v=238';
-import configuracoes from './views/configuracoes.js?v=238';
+import inicio from './views/inicio.js?v=239';
+import comercial from './views/comercial.js?v=239';
+import clientes from './views/clientes.js?v=239';
+import conteudo from './views/conteudo.js?v=239';
+import previa from './views/previa.js?v=239';
+import relatorio from './views/relatorio.js?v=239';
+import propostas from './views/propostas.js?v=239';
+import contratos from './views/contratos.js?v=239';
+import financeiro from './views/financeiro.js?v=239';
+import processo from './views/processo.js?v=239';
+import prospeccao from './views/prospeccao.js?v=239';
+import configuracoes from './views/configuracoes.js?v=239';
 
 const VIEWS = { inicio, comercial, clientes, conteudo, previa, relatorio, propostas, contratos, financeiro, processo, prospeccao, configuracoes };
 const NAV = [
@@ -244,10 +244,12 @@ function ligarSino() {
     e.stopPropagation();
     if (!pop.hidden) return (pop.hidden = true);
     const al = alertas().slice(0, 8);
-    pop.innerHTML = `<h3>${al.length ? 'Pede atenção' : 'Tudo em dia'}</h3><div class="list">${al.map((a) => `<div class="li click" data-act="ir" data-rota="${a.rota}" data-ref="${esc(a.ref || '')}"><span class="li-ic ${a.tipo === 'warn' ? 'ic-coral' : a.tipo === 'info' ? 'ic-pet' : 'ic-graf'}">${ic(a.icone)}</span><div class="li-t"><b>${esc(a.titulo)}</b><span>${esc(a.texto)}</span></div></div>`).join('') || '<p class="lbl" style="padding:6px">Nada pendente por aqui.</p>'}</div>`;
+    pop.innerHTML = `<h3>${al.length ? 'Pede atenção' : 'Tudo em dia'}</h3><div class="list">${al.map(alertaHTML).join('') || '<p class="lbl" style="padding:6px">Nada pendente por aqui.</p>'}</div>`;
     pop.hidden = false;
   });
   document.addEventListener('click', (e) => { if (!e.target.closest('.rel')) pop.hidden = true; });
+  // Escolheu um aviso (ou o botão dele): fecha o sino.
+  pop.addEventListener('click', (e) => { if (e.target.closest('[data-act]')) setTimeout(() => { pop.hidden = true; }, 0); });
 }
 
 /* ---------- Ações globais ---------- */

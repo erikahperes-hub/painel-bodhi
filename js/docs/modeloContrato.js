@@ -20,6 +20,6 @@ export const CLAUSULAS_PADRAO = [
 export const VARIAVEIS = [
   'contratante', 'contratante_cnpj', 'contratante_endereco', 'contratante_representante',
   'contratada', 'contratada_cnpj', 'contratada_endereco', 'contratada_representante',
-  'objeto', 'escopo', 'inicio', 'fim', 'prazo_meses', 'valor', 'valor_extenso', 'dia_pagamento', 'forma_pagamento',
+  'objeto', 'escopo', 'inicio', 'fim', 'prazo_meses', 'valor', 'valor_extenso', 'dia_pagamento', 'forma_pagamento', 'condicoes_pagamento',
   'carencia', 'multa_atraso', 'juros_atraso', 'aviso_previo', 'propriedade', 'permanencia', 'multa_rescisoria', 'reajuste', 'foro',
 ];

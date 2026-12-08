@@ -1,9 +1,9 @@
-import { store } from '../store.js?v=238';
-import { metricas, faixaProposta } from '../calc.js?v=238';
-import { brl, esc, dataBR, diasAte, diasTxt, toast } from '../util.js?v=238';
-import { ic, flor } from '../icons.js?v=238';
-import { formulario, confirmar } from '../ui.js?v=238';
-import { gerarContrato } from '../docs/contrato.js?v=238';
+import { store } from '../store.js?v=239';
+import { metricas, faixaProposta } from '../calc.js?v=239';
+import { brl, esc, dataBR, diasAte, diasTxt, toast } from '../util.js?v=239';
+import { ic, flor } from '../icons.js?v=239';
+import { formulario, confirmar } from '../ui.js?v=239';
+import { gerarContrato } from '../docs/contrato.js?v=239';
 
 function campos() {
   const clientes = store.todos('cliente').map((c) => ({ v: c.id, t: c.nome }));
@@ -84,16 +84,18 @@ function bloco(c) {
   const cli = store.obter('cliente', c.clienteId);
   const nome = cli?.nome || c.contratanteRazao || 'Contrato';
   const d = diasAte(c.fim);
-  const st = d === null ? ['mute', 'Sem vigência'] : d < 0 ? ['warn', 'Vencido'] : d <= 60 ? ['warn', 'Renovar em breve'] : ['ok', 'Ativo'];
-  const pgto = [c.diaPagamento ? `Até o dia ${c.diaPagamento} de cada mês` : '', c.formaPagamento ? `via ${c.formaPagamento}` : ''].filter(Boolean).join(', ');
+  const projeto = c.tipo === 'avulso';
+  const st = projeto ? (d !== null && d < 0 ? ['mute', 'Prazo encerrado'] : ['ok', 'Em andamento'])
+    : d === null ? ['mute', 'Sem vigência'] : d < 0 ? ['warn', 'Vencido'] : d <= 60 ? ['warn', 'Renovar em breve'] : ['ok', 'Ativo'];
+  const pgto = [projeto ? c.condicoesPagamento || '' : c.diaPagamento ? `Até o dia ${c.diaPagamento} de cada mês` : '', c.formaPagamento ? `via ${c.formaPagamento}` : ''].filter(Boolean).join(', ');
   const atraso = c.multaAtrasoPct != null ? `Multa de ${c.multaAtrasoPct}% mais juros de ${c.jurosAtrasoPct ?? 0}% ao mês${c.diasCarencia ? `, após ${c.diasCarencia} dias úteis de atraso` : ''}` : '';
   return `<div class="card c4" id="c-${c.id}">
     <div class="cli-h"><div class="cli-id"><div class="cli-logo">${cli?.imagem ? `<img src="${esc(cli.imagem)}" alt="">` : ic('doc')}</div>
-      <div><h2>${esc(nome)}</h2><p class="lbl">${esc(c.objeto || '')}</p><div class="actions" style="margin-top:6px"><span class="chip ${st[0]}">${st[1]}</span>${c.assinadoOnline ? '<span class="chip ok">Assinado online</span>' : ''}</div></div></div>
-      <div class="money num">${c.fim ? dataBR(c.fim) : '–'}<small>vigência até${d !== null ? ` · ${diasTxt(d)}` : ''}</small></div></div>
+      <div><h2>${esc(nome)}</h2><p class="lbl">${esc(c.objeto || '')}</p><div class="actions" style="margin-top:6px"><span class="chip ${st[0]}">${st[1]}</span>${projeto ? '<span class="chip">Projeto</span>' : ''}${c.assinadoOnline ? '<span class="chip ok">Assinado online</span>' : ''}</div></div></div>
+      <div class="money num">${c.fim ? dataBR(c.fim) : '–'}<small>${projeto ? 'entrega em' : 'vigência até'}${d !== null ? ` · ${diasTxt(d)}` : ''}</small></div></div>
     <dl class="kv">
-      ${item('Vigência', c.inicio && c.fim ? `${c.prazoMeses ? c.prazoMeses + ' meses, de ' : 'De '}${dataBR(c.inicio)} a ${dataBR(c.fim)}` : '')}
-      ${item('Valor mensal', c.valor ? brl(c.valor) : '')}
+      ${item(projeto ? 'Prazo do projeto' : 'Vigência', c.inicio && c.fim ? `${c.prazoMeses ? c.prazoMeses + ' meses, de ' : 'De '}${dataBR(c.inicio)} a ${dataBR(c.fim)}` : '')}
+      ${item(projeto ? 'Valor do projeto' : 'Valor mensal', c.valor ? brl(c.valor) : '')}
       ${item('Pagamento', pgto)}
       ${item('Rescisão', c.avisoPrevioDias ? `Por qualquer parte, a qualquer tempo, com aviso prévio de ${c.avisoPrevioDias} dias por escrito` : '')}
       ${item('Atraso no pagamento', atraso)}
@@ -101,7 +103,7 @@ function bloco(c) {
       ${item('Propriedade dos materiais', c.propriedade ? `Permanecem com ${c.propriedade}` : '')}
       ${item('Assinado em', c.dataAssinatura ? dataBR(c.dataAssinatura) : '')}
     </dl>
-    ${d !== null && d <= 60 && d >= -30 ? `<div class="hintbox" style="background:var(--coral-s);color:var(--coral-ink)">Este contrato vence em ${dataBR(c.fim)}. Vale já alinhar a renovação.</div>` : ''}
+    ${!projeto && d !== null && d <= 60 && d >= -30 ? `<div class="hintbox" style="background:var(--coral-s);color:var(--coral-ink)">Este contrato vence em ${dataBR(c.fim)}. Vale já alinhar a renovação.</div>` : ''}
     <div class="kv" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
       <div><div class="k">Contratante</div><div class="v"><b>${esc(c.contratanteRazao || nome)}</b><br>${c.contratanteCnpj ? `CNPJ ${esc(c.contratanteCnpj)}<br>` : ''}${esc(c.contratanteEndereco || '')}${c.contratanteRepresentante ? `<br>Representante: ${esc(c.contratanteRepresentante)}` : ''}</div></div>
       <div><div class="k">Contratada</div><div class="v" data-empresa></div></div>

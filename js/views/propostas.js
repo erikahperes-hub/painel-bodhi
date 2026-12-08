@@ -1,13 +1,13 @@
-import { store } from '../store.js?v=238';
-import { metricas, faixaProposta } from '../calc.js?v=238';
-import { brl, esc, toast, urlSegura, dataBR, hojeISO, parseData } from '../util.js?v=238';
-import { ic, flor } from '../icons.js?v=238';
-import { formulario, confirmar, abrirModal } from '../ui.js?v=238';
-import { gerarProposta } from '../docs/proposta.js?v=238';
-import { criarOrcamento, desativarOrcamento, assinarPelaBodhi } from '../orcamento.js?v=238';
-import { modeloAtual, verContratoAssinado } from '../docs/contrato.js?v=238';
-import { dataHoraBR } from '../docs/contratoTexto.js?v=238';
-import { ligarPad } from '../assinatura-pad.js?v=238';
+import { store } from '../store.js?v=239';
+import { metricas, faixaProposta } from '../calc.js?v=239';
+import { brl, esc, toast, urlSegura, dataBR, hojeISO, parseData } from '../util.js?v=239';
+import { ic, flor } from '../icons.js?v=239';
+import { formulario, confirmar, abrirModal } from '../ui.js?v=239';
+import { gerarProposta } from '../docs/proposta.js?v=239';
+import { criarOrcamento, desativarOrcamento, assinarPelaBodhi } from '../orcamento.js?v=239';
+import { modeloAtual, verContratoAssinado } from '../docs/contrato.js?v=239';
+import { dataHoraBR } from '../docs/contratoTexto.js?v=239';
+import { ligarPad } from '../assinatura-pad.js?v=239';
 
 const STATUS = {
   rascunho: ['mute', 'Rascunho'],
@@ -64,7 +64,7 @@ export function abrirFormProposta(proposta = null, inicial = {}) {
 // ---------- Assinatura online (orçamento → aceite → dados → contrato assinado) ----------
 const linkCliente = (token) => new URL(`assinar.html${store.modo === 'local' ? '?local' : ''}#${token}`, location.href).href;
 const quando = (iso) => (iso ? dataHoraBR(iso).replace(', às ', ', ') : '');
-const podeAssinar = (p) => p.tipo === 'recorrente' && p.status !== 'recusada' && !store.orcamentoDaProposta(p.id)?.assinada_em;
+const podeAssinar = (p) => p.status !== 'recusada' && !store.orcamentoDaProposta(p.id)?.assinada_em;
 const quemSou = () => ({ email: store.emailUsuario() || 'local', nome: store.nomeUsuario() || (store.emailUsuario() || '').split('@')[0] || 'Sócia' });
 
 function andamento(p) {
@@ -101,9 +101,17 @@ function condicoesPadrao(p) {
   const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const val = new Date(); val.setDate(val.getDate() + 14);
   const meses = Number(String(p.prazo || '').match(/(\d+)\s*mes/i)?.[1]) || ult.prazoMeses || 6;
+  // Projeto: começa na semana que vem; a entrega sai do "Prazo de entrega" da proposta (dias ou semanas), ou 30 dias.
+  const ini = new Date(); ini.setDate(ini.getDate() + 7);
+  const pz = String(p.prazo || '').match(/(\d+)\s*(dia|semana|mes|mês)/i);
+  const dias = pz ? Number(pz[1]) * (/semana/i.test(pz[2]) ? 7 : /m/i.test(pz[2][0]) ? 30 : 1) : 30;
+  const ent = new Date(ini); ent.setDate(ent.getDate() + dias);
+  const avulso = p.tipo === 'avulso';
   return {
-    objeto: p.titulo ? p.titulo.charAt(0).toLowerCase() + p.titulo.slice(1) : 'gestão de conteúdo mensal',
-    inicio: iso(prox), prazoMeses: meses, diaPagamento: ult.diaPagamento || 10,
+    tipo: avulso ? 'avulso' : 'recorrente',
+    objeto: p.titulo ? p.titulo.charAt(0).toLowerCase() + p.titulo.slice(1) : avulso ? 'criação de conteúdo' : 'gestão de conteúdo mensal',
+    inicio: iso(avulso ? ini : prox), fim: iso(ent), condicoesPagamento: '50% na assinatura e 50% na entrega',
+    prazoMeses: meses, diaPagamento: ult.diaPagamento || 10,
     formaPagamento: p.pagamento || ult.formaPagamento || 'Pix', validade: iso(val),
     diasCarencia: ult.diasCarencia ?? 5, multaAtrasoPct: ult.multaAtrasoPct ?? 2, jurosAtrasoPct: ult.jurosAtrasoPct ?? 1,
     avisoPrevioDias: ult.avisoPrevioDias || 30, foro: ult.foro || 'São Paulo/SP',
@@ -111,11 +119,17 @@ function condicoesPadrao(p) {
   };
 }
 
+// Campos que só aparecem num dos dois tipos de contrato.
+const SO_MENSAL = ['prazoMeses', 'diaPagamento', 'permanenciaMinimaMeses', 'multaRescisoria', 'reajuste'];
+const SO_PROJETO = ['fim', 'condicoesPagamento'];
 const CAMPOS_ENVIO = [
+  { nome: 'tipo', rotulo: 'Tipo de contrato', tipo: 'select', cheio: true, opcoes: [{ v: 'recorrente', t: 'Mensal (valor por mês)' }, { v: 'avulso', t: 'Projeto (valor total e entrega)' }] },
   { nome: 'objeto', rotulo: 'Serviço (como aparece no contrato)', cheio: true, obrigatorio: true },
-  { nome: 'inicio', rotulo: 'Início do contrato', tipo: 'data', obrigatorio: true },
-  { nome: 'prazoMeses', rotulo: 'Duração (meses)', tipo: 'numero', obrigatorio: true },
-  { nome: 'diaPagamento', rotulo: 'Dia do pagamento', tipo: 'numero', obrigatorio: true },
+  { nome: 'inicio', rotulo: 'Início', tipo: 'data', obrigatorio: true },
+  { nome: 'prazoMeses', rotulo: 'Duração (meses)', tipo: 'numero' },
+  { nome: 'diaPagamento', rotulo: 'Dia do pagamento', tipo: 'numero' },
+  { nome: 'fim', rotulo: 'Entrega do projeto', tipo: 'data' },
+  { nome: 'condicoesPagamento', rotulo: 'Como o valor será pago', placeholder: '50% na assinatura e 50% na entrega', cheio: true },
   { nome: 'formaPagamento', rotulo: 'Forma de pagamento', placeholder: 'Pix, boleto…' },
   { nome: 'validade', rotulo: 'Proposta válida até', tipo: 'data', ajuda: 'Depois dessa data o cliente não consegue mais aceitar.' },
   { nome: '_cl', rotulo: 'Cláusulas do contrato (vêm do último contrato)', tipo: 'secao' },
@@ -135,16 +149,22 @@ function enviarParaAssinatura(p) {
   const f = faixaProposta(p);
   if (!f.max) { toast('Coloque o valor nos pacotes da proposta antes de enviar.', true); return; }
   if (!(p.entregas || []).length) { toast('Preencha "O que está incluído" na proposta: vira o escopo do contrato.', true); return; }
-  formulario({
+  const m = formulario({
     titulo: 'Enviar para assinatura',
     subtitulo: `${p.clienteNome}: confira as condições. O cliente vê a proposta, aceita, preenche os dados e assina o contrato pelo link.`,
     campos: CAMPOS_ENVIO, valores: condicoesPadrao(p), largo: true, salvarTexto: 'Gerar link',
     async aoSalvar(v) {
+      const avulso = v.tipo === 'avulso';
       const meses = Math.max(1, Math.round(Number(v.prazoMeses) || 1));
       const ini = parseData(v.inicio);
       if (!ini) { toast('Preencha a data de início.', true); return false; }
-      const fim = new Date(ini); fim.setMonth(fim.getMonth() + meses); fim.setDate(fim.getDate() - 1);
       const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      let fim = new Date(ini); fim.setMonth(fim.getMonth() + meses); fim.setDate(fim.getDate() - 1);
+      if (avulso) {
+        fim = parseData(v.fim);
+        if (!fim || fim < ini) { toast('Preencha a data de entrega do projeto (depois do início).', true); return false; }
+        if (!String(v.condicoesPagamento || '').trim()) { toast('Preencha como o valor será pago.', true); return false; }
+      } else if (!Number(v.diaPagamento)) { toast('Preencha o dia do pagamento.', true); return false; }
       const modelo = modeloAtual();
       const termos = {
         clienteId: p.clienteId || null,
@@ -156,10 +176,12 @@ function enviarParaAssinatura(p) {
           arquivoUrl: urlSegura(p.arquivoUrl) || '', proximosPassos: [],
         },
         contrato: {
-          objeto: v.objeto, escopo: p.entregas || [], inicio: v.inicio, fim: iso(fim), prazoMeses: meses,
-          valor: p.pacotesModo === 'alternativas' ? null : f.max, diaPagamento: v.diaPagamento, formaPagamento: v.formaPagamento || '',
+          tipo: avulso ? 'avulso' : 'recorrente',
+          objeto: v.objeto, escopo: p.entregas || [], inicio: v.inicio, fim: iso(fim), prazoMeses: avulso ? null : meses,
+          valor: p.pacotesModo === 'alternativas' ? null : f.max, diaPagamento: avulso ? null : v.diaPagamento, formaPagamento: v.formaPagamento || '',
+          condicoesPagamento: avulso ? String(v.condicoesPagamento).trim() : '',
           diasCarencia: v.diasCarencia, multaAtrasoPct: v.multaAtrasoPct, jurosAtrasoPct: v.jurosAtrasoPct, avisoPrevioDias: v.avisoPrevioDias,
-          foro: v.foro || '', permanenciaMinimaMeses: v.permanenciaMinimaMeses || null, multaRescisoria: v.multaRescisoria || '', reajuste: v.reajuste || '',
+          foro: v.foro || '', permanenciaMinimaMeses: avulso ? null : v.permanenciaMinimaMeses || null, multaRescisoria: avulso ? '' : v.multaRescisoria || '', reajuste: avulso ? '' : v.reajuste || '',
         },
         empresa: { razao: empresa.razao || '', cnpj: empresa.cnpj || '', endereco: empresa.endereco || '', representante: empresa.representante || '', whatsapp: empresa.whatsapp || '' },
         modelo: { preambulo: modelo.preambulo, clausulas: modelo.clausulas },
@@ -172,6 +194,14 @@ function enviarParaAssinatura(p) {
       } catch (err) { toast(err.message, true); return false; }
     },
   });
+  const form = m.el.querySelector('form');
+  const ajustar = () => {
+    const avulso = form.elements.tipo.value === 'avulso';
+    SO_MENSAL.forEach((n) => { const el = form.elements[n]?.closest('.field'); if (el) el.style.display = avulso ? 'none' : ''; });
+    SO_PROJETO.forEach((n) => { const el = form.elements[n]?.closest('.field'); if (el) el.style.display = avulso ? '' : 'none'; });
+  };
+  form.elements.tipo.addEventListener('change', ajustar);
+  ajustar();
 }
 
 const mensagemZap = (p, token) => `Oi! Segue a proposta da Bôdhi Marketing para ${p.clienteNome}: ${p.titulo}.\n\nPor este link você vê tudo, aceita e assina o contrato pelo celular, em poucos minutos:\n${linkCliente(token)}`;

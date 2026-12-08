@@ -135,6 +135,7 @@ mark{background:var(--verde-s);color:inherit;border-radius:4px;padding:0 2px}
 .li .li-t>span{color:var(--ink-2);font-size:14px;display:block}
 .li .li-r{text-align:right;flex:none}
 .li.click{cursor:pointer}
+.li .li-bt{margin-top:8px}
 .li.click:hover .li-t b{text-decoration:underline;text-decoration-color:var(--verde);text-underline-offset:3px}
 .ic-verde{background:var(--verde-s);color:var(--verde-ink)}.ic-coral{background:var(--coral-s);color:var(--coral-ink)}.ic-pet{background:var(--pet-s);color:var(--petroleo)}.ic-graf{background:var(--graf-s);color:var(--ink-2)}
 .hintbox{background:var(--canvas);border-radius:16px;padding:12px 16px;color:var(--ink-2);font-size:14px;margin-top:14px}

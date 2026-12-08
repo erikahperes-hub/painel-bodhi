@@ -1,8 +1,8 @@
-import { store } from '../store.js?v=238';
-import { brl, esc, iniciais, toast, dataBR, mesAno, mesesEntre, mesesTxt, urlSegura, norm } from '../util.js?v=238';
-import { ic, flor } from '../icons.js?v=238';
-import { formulario, confirmar } from '../ui.js?v=238';
-import { ETAPAS, pecasDoCliente } from '../conteudo.js?v=238';
+import { store } from '../store.js?v=239';
+import { brl, esc, iniciais, toast, dataBR, mesAno, mesesEntre, mesesTxt, urlSegura, norm } from '../util.js?v=239';
+import { ic, flor } from '../icons.js?v=239';
+import { formulario, confirmar } from '../ui.js?v=239';
+import { ETAPAS, pecasDoCliente } from '../conteudo.js?v=239';
 
 const STATUS = {
   ativo: ['ok', 'Ativo'],
@@ -29,6 +29,7 @@ const campos = [
   { nome: 'instagram', rotulo: 'Instagram do cliente', placeholder: '@perfil', ajuda: 'Aparece na página de aprovação, como no perfil do Instagram.' },
   { nome: 'origem', rotulo: 'Como chegou', placeholder: 'Indicação, Instagram…' },
   { nome: 'contato', rotulo: 'Contato principal' },
+  { nome: 'whatsapp', rotulo: 'WhatsApp do cliente', placeholder: '(11) 99999-9999', ajuda: 'Usado no lembrete de aprovação pelo WhatsApp.' },
   { nome: 'inicio', rotulo: 'Início do trabalho', tipo: 'data' },
   { nome: 'fim', rotulo: 'Fim do trabalho', tipo: 'data', ajuda: 'Deixe vazio para clientes ativos.' },
   { nome: 'interno', rotulo: 'Conta da própria Bôdhi (não conta como cliente nas receitas, médias e totais)', tipo: 'checkbox', cheio: true },
