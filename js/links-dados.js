@@ -10,7 +10,7 @@ export const pagina = {
   frase: 'Estratégia com alma. Presença com propósito.',
   sub: 'Do diagnóstico ao digital: marketing que faz sentido para o seu negócio.',
   // Número com DDI e DDD, só números (ex.: 5511999999999). Vazio = botões de WhatsApp escondidos.
-  whatsapp: '',
+  whatsapp: '5511960692255', // WhatsApp da Bôdhi (11) 96069-2255
 
   redes: [
     { tipo: 'instagram', rotulo: 'Instagram', url: 'https://www.instagram.com/bodhi.mkt/' },

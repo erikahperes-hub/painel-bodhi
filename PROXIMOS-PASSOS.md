@@ -94,7 +94,8 @@ Nada publica hoje. O painel só LÊ o Instagram. Não rode nada que publique (`m
 
 Página própria, sem Linktree, inspirada no LinkCommerce (vídeos de referência no Drive: Edições Claude/Avulsos/Link bio). Arquivos: `links.html`, `js/links.js`, `js/links-dados.js`, `css/links.css`.
 - Versão 1: perfil, redes, botão "Como podemos ajudar seu negócio?" com perguntas rápidas, recomendação personalizada, contato (nome, WhatsApp, @) e links.
-- Falta: rodar `supabase/linkbio.sql` (salva os contatos como leads), confirmar o número de WhatsApp da Bôdhi, contar cliques por botão, editar tudo por uma aba do painel, decidir o endereço (bodhi.marketing/links ou link.bodhi.marketing).
+- Feito em 08/12/2026: `supabase/linkbio.sql` rodado (contatos viram leads, cliques contados) e WhatsApp da Bôdhi (11) 96069-2255 na página.
+- Falta: ver os cliques no painel, editar tudo por uma aba do painel, decidir o endereço (bodhi.marketing/links ou link.bodhi.marketing).
 
 ## 10. Link na bio como serviço para clientes (PRÓXIMO depois do item 9)
 
