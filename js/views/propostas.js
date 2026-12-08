@@ -1,9 +1,13 @@
-import { store } from '../store.js?v=236';
-import { metricas, faixaProposta } from '../calc.js?v=236';
-import { brl, esc, toast, urlSegura } from '../util.js?v=236';
-import { ic, flor } from '../icons.js?v=236';
-import { formulario, confirmar } from '../ui.js?v=236';
-import { gerarProposta } from '../docs/proposta.js?v=236';
+import { store } from '../store.js?v=237';
+import { metricas, faixaProposta } from '../calc.js?v=237';
+import { brl, esc, toast, urlSegura, dataBR, hojeISO, parseData } from '../util.js?v=237';
+import { ic, flor } from '../icons.js?v=237';
+import { formulario, confirmar, abrirModal } from '../ui.js?v=237';
+import { gerarProposta } from '../docs/proposta.js?v=237';
+import { criarOrcamento, desativarOrcamento, assinarPelaBodhi } from '../orcamento.js?v=237';
+import { modeloAtual, verContratoAssinado } from '../docs/contrato.js?v=237';
+import { dataHoraBR } from '../docs/contratoTexto.js?v=237';
+import { ligarPad } from '../assinatura-pad.js?v=237';
 
 const STATUS = {
   rascunho: ['mute', 'Rascunho'],
@@ -57,6 +61,175 @@ export function abrirFormProposta(proposta = null, inicial = {}) {
   });
 }
 
+// ---------- Assinatura online (orçamento → aceite → dados → contrato assinado) ----------
+const linkCliente = (token) => new URL(`assinar.html${store.modo === 'local' ? '?local' : ''}#${token}`, location.href).href;
+const quando = (iso) => (iso ? dataHoraBR(iso).replace(', às ', ', ') : '');
+const podeAssinar = (p) => p.tipo === 'recorrente' && p.status !== 'recusada' && !store.orcamentoDaProposta(p.id)?.assinada_em;
+const quemSou = () => ({ email: store.emailUsuario() || 'local', nome: store.nomeUsuario() || (store.emailUsuario() || '').split('@')[0] || 'Sócia' });
+
+function andamento(p) {
+  const o = store.orcamentoDaProposta(p.id);
+  if (!o) return '';
+  const passo = (ok, nome, det, fim = false) => `<div class="${ok ? (fim ? 'fim' : 'ok') : ''}"><b>${ok ? '✓ ' : ''}${nome}</b><small>${esc(det || 'ainda não')}</small></div>`;
+  const bodhi = o.bodhi || [];
+  const eu = quemSou();
+  const jaAssinei = bodhi.some((b) => b.email === eu.email);
+  const msg = o.conversar_em && !o.aceita_em ? `<div class="hintbox orc-and-msg" style="background:#F3E9D3;color:#7A5B1E"><b>Quer conversar antes</b> (${esc(quando(o.conversar_em))})${o.conversar_msg ? `: ${esc(o.conversar_msg)}` : '.'}</div>` : '';
+  const venc = !o.aceita_em && o.validade && o.validade < hojeISO() ? `<div class="hintbox orc-and-msg" style="background:var(--coral-s);color:var(--coral-ink)">A proposta venceu em ${esc(dataBR(o.validade))}. Gere um novo link se quiser reenviar.</div>` : '';
+  return `<div class="orc-and" aria-label="Andamento da assinatura">
+      ${passo(true, 'Enviada', quando(o.criado_em))}
+      ${passo(!!o.vista_em, 'Vista', o.vista_em ? `${quando(o.vista_ultima || o.vista_em)}${o.vistas > 1 ? ` · ${o.vistas} vezes` : ''}` : '')}
+      ${passo(!!o.aceita_em, 'Aceita', quando(o.aceita_em))}
+      ${passo(!!o.dados_em, 'Dados', o.dados?.razao || '')}
+      ${passo(!!o.assinada_em, 'Assinado', o.assinada_em ? `${quando(o.assinada_em)}${bodhi.length ? ` · Bôdhi: ${bodhi.map((b) => b.nome).join(' e ')}` : ' · falta a Bôdhi'}` : '', true)}
+    </div>${msg}${venc}
+    <div class="actions" style="margin-top:10px">
+      ${o.ativo ? `<button class="btn sec sm" data-act="orc-copiar" data-token="${esc(o.token)}">${ic('link')}Copiar link do cliente</button>
+      <button class="btn sec sm" data-act="orc-zap" data-token="${esc(o.token)}" data-id="${p.id}">${ic('send')}Enviar no WhatsApp</button>
+      <button class="btn ghost sm" data-act="orc-previa" data-token="${esc(o.token)}">Ver como o cliente</button>` : ''}
+      ${o.assinada_em && !jaAssinei ? `<button class="btn verde sm" data-act="orc-assinar" data-token="${esc(o.token)}">${ic('edit')}Assinar pela Bôdhi</button>` : ''}
+      ${o.assinada_em ? `<button class="btn sec sm" data-act="orc-contrato" data-token="${esc(o.token)}">${ic('download')}Contrato assinado (PDF)</button>` : ''}
+      ${o.contrato_id ? `<button class="btn ghost sm" data-act="ir" data-rota="contratos" data-ref="${esc(o.contrato_id)}">Ver em Contratos</button>` : ''}
+      ${o.ativo && !o.assinada_em ? `<button class="btn ghost sm" data-act="orc-desativar" data-token="${esc(o.token)}">Desativar link</button>` : ''}
+    </div>`;
+}
+
+// Últimas condições usadas num contrato: viram o padrão do próximo envio.
+function condicoesPadrao(p) {
+  const ult = store.todos('contrato').sort((a, b) => String(b.criadoEm || b.atualizadoEm || '').localeCompare(String(a.criadoEm || a.atualizadoEm || '')))[0] || {};
+  const prox = new Date(); prox.setMonth(prox.getMonth() + 1, 1);
+  const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const val = new Date(); val.setDate(val.getDate() + 14);
+  const meses = Number(String(p.prazo || '').match(/(\d+)\s*mes/i)?.[1]) || ult.prazoMeses || 6;
+  return {
+    objeto: p.titulo ? p.titulo.charAt(0).toLowerCase() + p.titulo.slice(1) : 'gestão de conteúdo mensal',
+    inicio: iso(prox), prazoMeses: meses, diaPagamento: ult.diaPagamento || 10,
+    formaPagamento: p.pagamento || ult.formaPagamento || 'Pix', validade: iso(val),
+    diasCarencia: ult.diasCarencia ?? 5, multaAtrasoPct: ult.multaAtrasoPct ?? 2, jurosAtrasoPct: ult.jurosAtrasoPct ?? 1,
+    avisoPrevioDias: ult.avisoPrevioDias || 30, foro: ult.foro || 'São Paulo/SP',
+    permanenciaMinimaMeses: ult.permanenciaMinimaMeses ?? null, multaRescisoria: ult.multaRescisoria || '', reajuste: ult.reajuste || '',
+  };
+}
+
+const CAMPOS_ENVIO = [
+  { nome: 'objeto', rotulo: 'Serviço (como aparece no contrato)', cheio: true, obrigatorio: true },
+  { nome: 'inicio', rotulo: 'Início do contrato', tipo: 'data', obrigatorio: true },
+  { nome: 'prazoMeses', rotulo: 'Duração (meses)', tipo: 'numero', obrigatorio: true },
+  { nome: 'diaPagamento', rotulo: 'Dia do pagamento', tipo: 'numero', obrigatorio: true },
+  { nome: 'formaPagamento', rotulo: 'Forma de pagamento', placeholder: 'Pix, boleto…' },
+  { nome: 'validade', rotulo: 'Proposta válida até', tipo: 'data', ajuda: 'Depois dessa data o cliente não consegue mais aceitar.' },
+  { nome: '_cl', rotulo: 'Cláusulas do contrato (vêm do último contrato)', tipo: 'secao' },
+  { nome: 'diasCarencia', rotulo: 'Dias úteis até a multa por atraso', tipo: 'numero' },
+  { nome: 'multaAtrasoPct', rotulo: 'Multa por atraso (%)', tipo: 'dinheiro' },
+  { nome: 'jurosAtrasoPct', rotulo: 'Juros ao mês (%)', tipo: 'dinheiro' },
+  { nome: 'avisoPrevioDias', rotulo: 'Aviso prévio de rescisão (dias)', tipo: 'numero' },
+  { nome: 'foro', rotulo: 'Foro' },
+  { nome: 'permanenciaMinimaMeses', rotulo: 'Permanência mínima (meses)', tipo: 'numero', ajuda: 'Vazio: a cláusula não entra.' },
+  { nome: 'multaRescisoria', rotulo: 'Multa por rescisão antecipada', ajuda: 'Vazio: a cláusula não entra.' },
+  { nome: 'reajuste', rotulo: 'Reajuste', placeholder: 'anualmente pelo IPCA', ajuda: 'Vazio: a cláusula não entra.' },
+];
+
+function enviarParaAssinatura(p) {
+  const empresa = store.cfg('empresa', {});
+  if (!empresa.razao || !empresa.cnpj) { toast('Antes, preencha os dados da Bôdhi em Configurações (razão social e CNPJ): eles vão no contrato.', true); return; }
+  const f = faixaProposta(p);
+  if (!f.max) { toast('Coloque o valor nos pacotes da proposta antes de enviar.', true); return; }
+  if (!(p.entregas || []).length) { toast('Preencha "O que está incluído" na proposta: vira o escopo do contrato.', true); return; }
+  formulario({
+    titulo: 'Enviar para assinatura',
+    subtitulo: `${p.clienteNome}: confira as condições. O cliente vê a proposta, aceita, preenche os dados e assina o contrato pelo link.`,
+    campos: CAMPOS_ENVIO, valores: condicoesPadrao(p), largo: true, salvarTexto: 'Gerar link',
+    async aoSalvar(v) {
+      const meses = Math.max(1, Math.round(Number(v.prazoMeses) || 1));
+      const ini = parseData(v.inicio);
+      if (!ini) { toast('Preencha a data de início.', true); return false; }
+      const fim = new Date(ini); fim.setMonth(fim.getMonth() + meses); fim.setDate(fim.getDate() - 1);
+      const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const modelo = modeloAtual();
+      const termos = {
+        clienteId: p.clienteId || null,
+        preparadaPor: 'Érika e Milena',
+        proposta: {
+          clienteNome: p.clienteNome, titulo: p.titulo, resumo: p.resumo || '', tipo: p.tipo, pacotesModo: p.pacotesModo || 'soma',
+          pacotes: (p.pacotes || []).map((x) => ({ nome: x.nome || '', preco: Number(x.preco) || 0, desc: x.desc || '' })),
+          entregas: p.entregas || [], operacao: p.operacao || [], escopo: p.escopo || '', obs: p.obs || '',
+          arquivoUrl: urlSegura(p.arquivoUrl) || '', proximosPassos: [],
+        },
+        contrato: {
+          objeto: v.objeto, escopo: p.entregas || [], inicio: v.inicio, fim: iso(fim), prazoMeses: meses,
+          valor: p.pacotesModo === 'alternativas' ? null : f.max, diaPagamento: v.diaPagamento, formaPagamento: v.formaPagamento || '',
+          diasCarencia: v.diasCarencia, multaAtrasoPct: v.multaAtrasoPct, jurosAtrasoPct: v.jurosAtrasoPct, avisoPrevioDias: v.avisoPrevioDias,
+          foro: v.foro || '', permanenciaMinimaMeses: v.permanenciaMinimaMeses || null, multaRescisoria: v.multaRescisoria || '', reajuste: v.reajuste || '',
+        },
+        empresa: { razao: empresa.razao || '', cnpj: empresa.cnpj || '', endereco: empresa.endereco || '', representante: empresa.representante || '', whatsapp: empresa.whatsapp || '' },
+        modelo: { preambulo: modelo.preambulo, clausulas: modelo.clausulas },
+      };
+      try {
+        const token = await criarOrcamento(store.supabase(), { propostaId: p.id, termos, validade: v.validade || null, criadoPor: store.emailUsuario() });
+        if (p.status !== 'aguardando') await store.salvar('proposta', { ...p, status: 'aguardando' });
+        await store.atualizarOrcamentos();
+        setTimeout(() => mostrarLink(p, token), 50);
+      } catch (err) { toast(err.message, true); return false; }
+    },
+  });
+}
+
+const mensagemZap = (p, token) => `Oi! Segue a proposta da Bôdhi Marketing para ${p.clienteNome}: ${p.titulo}.\n\nPor este link você vê tudo, aceita e assina o contrato pelo celular, em poucos minutos:\n${linkCliente(token)}`;
+const zapUrl = (texto) => `https://wa.me/?text=${encodeURIComponent(texto)}`;
+async function copiar(txt, ok) { try { await navigator.clipboard.writeText(txt); toast(ok); } catch { toast('Não consegui copiar. Selecione o texto e use Ctrl+C.', true); } }
+
+function mostrarLink(p, token) {
+  const msg = mensagemZap(p, token);
+  const m = abrirModal({
+    titulo: 'Link pronto para o cliente',
+    subtitulo: 'Mande pelo WhatsApp ou copie. Cada passo que o cliente der aparece aqui na proposta e no sino.',
+    corpo: `<div class="field full"><label for="orc-link">Link do cliente</label><input id="orc-link" readonly value="${esc(linkCliente(token))}"></div>
+      <div class="field full" style="margin-top:12px"><label for="orc-msg">Mensagem</label><textarea id="orc-msg" rows="5">${esc(msg)}</textarea></div>
+      <div class="modal-f"><button class="btn ghost" data-previa>Ver como o cliente</button>
+      <div class="actions"><button class="btn sec" data-copiar>${ic('link')}Copiar link</button><a class="btn pri" data-zap target="_blank" rel="noopener noreferrer" href="${esc(zapUrl(msg))}" style="text-decoration:none">${ic('send')}Enviar no WhatsApp</a></div></div>`,
+  });
+  const ta = m.el.querySelector('#orc-msg');
+  ta.oninput = () => { m.el.querySelector('[data-zap]').href = zapUrl(ta.value); };
+  m.el.querySelector('[data-copiar]').onclick = () => copiar(linkCliente(token), 'Link copiado');
+  m.el.querySelector('[data-previa]').onclick = () => window.open(previaUrl(token), '_blank', 'noopener');
+}
+const previaUrl = (token) => { const u = new URL(`assinar.html${location.search.includes('local') ? '?local&previa' : '?previa'}#${token}`, location.href); return u.href; };
+
+// Assinatura da sócia: desenha uma vez; o painel guarda e, nas próximas, é só confirmar.
+function assinarBodhi(token) {
+  const eu = quemSou();
+  const salvas = store.cfg('assinaturasSocias', {});
+  const minha = salvas[eu.email]?.img || '';
+  const m = abrirModal({
+    titulo: 'Assinar pela Bôdhi Marketing',
+    subtitulo: `Você assina como ${eu.nome}. A data e a hora ficam registradas no contrato.`,
+    corpo: `${minha ? `<div class="orc-minha"><p class="lbl">Sua assinatura salva</p><img src="${esc(minha)}" alt="Sua assinatura" style="max-height:90px;max-width:100%;display:block;margin:6px 0 4px"><button class="btn ghost sm" data-nova>Desenhar outra</button></div>` : ''}
+      <div data-area ${minha ? 'hidden' : ''}><div class="orc-ass-h"><label>Assine com o dedo ou o mouse</label><button class="btn ghost sm" data-limpar>Limpar</button></div>
+      <div class="orc-ass" style="margin-top:6px"><canvas aria-label="Área para assinar" role="img"></canvas><span class="orc-ass-ph">Assine aqui</span></div>
+      <label class="check" style="margin-top:10px;display:flex;gap:8px;align-items:center"><input type="checkbox" data-guardar checked> Guardar para as próximas vezes</label></div>
+      <div class="modal-f"><span></span><div class="actions"><button class="btn sec" data-cancelar>Cancelar</button><button class="btn verde" data-ok${minha ? '' : ' disabled'}>${ic('check')}Assinar</button></div></div>`,
+  });
+  let pad = null; let usarSalva = !!minha;
+  const ok = m.el.querySelector('[data-ok]');
+  const abrirArea = () => { usarSalva = false; m.el.querySelector('.orc-minha')?.remove(); const a = m.el.querySelector('[data-area]'); a.hidden = false; pad = ligarPad(a.querySelector('.orc-ass'), (tem) => { ok.disabled = !tem; }); ok.disabled = true; };
+  if (!minha) abrirArea();
+  m.el.querySelector('[data-nova]')?.addEventListener('click', abrirArea);
+  m.el.querySelector('[data-limpar]').onclick = () => pad?.limpar();
+  m.el.querySelector('[data-cancelar]').onclick = () => { pad?.desligar(); m.fechar(); };
+  ok.onclick = async () => {
+    const img = usarSalva ? minha : pad?.imagem();
+    if (!img) return;
+    ok.disabled = true;
+    try {
+      await assinarPelaBodhi(store.supabase(), token, { nome: eu.nome, email: eu.email, img });
+      if (!usarSalva && m.el.querySelector('[data-guardar]')?.checked) await store.salvarCfg('assinaturasSocias', { [eu.email]: { nome: eu.nome, img } });
+      pad?.desligar(); m.fechar();
+      await store.atualizarOrcamentos();
+      toast('Contrato assinado pela Bôdhi. O cliente já vê a cópia final no link dele.');
+    } catch (err) { ok.disabled = false; toast(err.message, true); }
+  };
+}
+
 function bloco(p) {
   const st = STATUS[p.status] || STATUS.rascunho;
   const f = faixaProposta(p);
@@ -67,13 +240,15 @@ function bloco(p) {
     ${p.pacotes?.length ? `<div class="pkgs">${p.pacotes.map((x) => `<div class="pkg"><b>${esc(x.nome)}</b><div class="pr num">${brl(x.preco)}${p.tipo === 'recorrente' ? '<small> /mês</small>' : ''}</div>${x.desc ? `<p>${esc(x.desc)}</p>` : ''}</div>`).join('')}</div>` : ''}
     ${!p.obs && total && p.pacotesModo !== 'alternativas' && p.pacotes.length > 1 ? `<div class="hintbox">Investimento total: ${total}${p.tipo === 'recorrente' ? ' por mês' : ''}.</div>` : ''}
     ${p.obs ? `<div class="hintbox">${esc(p.obs)}</div>` : ''}
+    ${andamento(p)}
     <div class="actions" style="margin-top:14px">
       ${urlSegura(p.arquivoUrl) ? `<a class="btn verde sm" href="${esc(urlSegura(p.arquivoUrl))}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">${ic('file')}Ver proposta enviada</a>` : ''}
       <button class="btn pri sm" data-act="gerar-proposta" data-id="${p.id}">${ic('download')}Gerar PDF</button>
       <button class="btn sec sm" data-act="editar-proposta" data-id="${p.id}">${ic('edit')}Editar</button>
       ${p.status === 'rascunho' ? `<button class="btn sec sm" data-act="status-proposta" data-id="${p.id}" data-status="aguardando">Marcar como enviada</button>` : ''}
       ${p.status === 'aguardando' ? `<button class="btn verde sm" data-act="status-proposta" data-id="${p.id}" data-status="aceita">${ic('check')}Aceita</button><button class="btn sec sm" data-act="status-proposta" data-id="${p.id}" data-status="recusada">Recusada</button>` : ''}
-      ${p.status === 'aceita' ? `<button class="btn verde sm" data-act="contrato-proposta" data-id="${p.id}">${ic('doc')}Gerar contrato</button>` : ''}
+      ${podeAssinar(p) ? `<button class="btn pri sm" data-act="orc-enviar" data-id="${p.id}">${ic('send')}${store.orcamentoDaProposta(p.id) ? 'Gerar novo link de assinatura' : 'Enviar para assinatura'}</button>` : ''}
+      ${p.status === 'aceita' && !p.contratoId ? `<button class="btn verde sm" data-act="contrato-proposta" data-id="${p.id}">${ic('doc')}Gerar contrato</button>` : ''}
       ${p.status === 'recusada' ? `<button class="btn sec sm" data-act="status-proposta" data-id="${p.id}" data-status="aguardando">Reabrir</button>` : ''}
     </div></article>`;
 }
@@ -108,6 +283,16 @@ export default {
   },
 
   acoes: {
+    'orc-enviar': (el) => enviarParaAssinatura(store.obter('proposta', el.dataset.id)),
+    'orc-copiar': (el) => copiar(linkCliente(el.dataset.token), 'Link copiado'),
+    'orc-zap': (el) => window.open(zapUrl(mensagemZap(store.obter('proposta', el.dataset.id), el.dataset.token)), '_blank', 'noopener'),
+    'orc-previa': (el) => window.open(previaUrl(el.dataset.token), '_blank', 'noopener'),
+    'orc-assinar': (el) => assinarBodhi(el.dataset.token),
+    'orc-contrato': (el) => verContratoAssinado(el.dataset.token),
+    'orc-desativar': async (el) => {
+      if (!await confirmar('Desativar este link? O cliente não consegue mais abrir a proposta por ele.', 'Desativar', true)) return;
+      try { await desativarOrcamento(store.supabase(), el.dataset.token); await store.atualizarOrcamentos(); toast('Link desativado'); } catch (err) { toast(err.message, true); }
+    },
     'nova-proposta': () => abrirFormProposta(),
     'editar-proposta': (el) => abrirFormProposta(store.obter('proposta', el.dataset.id)),
     'gerar-proposta': (el) => gerarProposta(store.obter('proposta', el.dataset.id)),

@@ -1,5 +1,6 @@
-import { config } from './config.js?v=236';
-import { uid } from './util.js?v=236';
+import { config } from './config.js?v=237';
+import { uid } from './util.js?v=237';
+import { listarOrcamentos } from './orcamento.js?v=237';
 
 const KINDS = ['cliente', 'proposta', 'contrato', 'pendencia', 'lancamento', 'processo', 'conteudo', 'insights', 'config', 'anotacao'];
 const LS_KEY = 'bodhi.painel.v1';
@@ -10,6 +11,7 @@ const db = Object.fromEntries(KINDS.map((k) => [k, {}]));
 const ouvintes = new Set();
 let sb = null;
 let assinatura = '';
+let orcCache = []; // links de assinatura de propostas (tabela orcamento_links), sem os campos grandes
 
 const avisar = () => ouvintes.forEach((fn) => fn());
 
@@ -110,6 +112,7 @@ export const store = {
       document.addEventListener('visibilitychange', () => { if (!document.hidden) this.recarregar(); });
       return 'pronto';
     }
+    this.atualizarOrcamentos();
     // Modo local: dados no próprio navegador, alimentados por seed/seed.json (arquivo que fica só neste computador).
     try {
       const salvo = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
@@ -181,8 +184,20 @@ export const store = {
     }
     const antes = assinatura;
     carregarRegistros(todos);
-    if (assinatura !== antes) avisar();
+    const orcMudou = await this.atualizarOrcamentos(false);
+    if (assinatura !== antes || orcMudou) avisar();
   },
+
+  // Propostas enviadas para assinatura (aceite, dados e assinatura do cliente). Se a tabela ainda não existe no banco, fica vazia.
+  async atualizarOrcamentos(avisarSeMudou = true) {
+    const antes = JSON.stringify(orcCache);
+    try { orcCache = await listarOrcamentos(sb); } catch { return false; }
+    const mudou = JSON.stringify(orcCache) !== antes;
+    if (mudou && avisarSeMudou) avisar();
+    return mudou;
+  },
+  orcamentos() { return orcCache; },
+  orcamentoDaProposta(id) { return orcCache.find((o) => o.proposta_id === id && (o.ativo || o.assinada_em)) || null; },
 
   // Link de aprovação do cliente: um código longo e sem relação com o cliente, que só abre as peças dele.
   async linkAprovacao(clienteId, renovar = false) {

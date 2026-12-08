@@ -1,9 +1,9 @@
-import { store } from '../store.js?v=236';
-import { metricas, faixaProposta } from '../calc.js?v=236';
-import { brl, esc, dataBR, diasAte, diasTxt, toast } from '../util.js?v=236';
-import { ic, flor } from '../icons.js?v=236';
-import { formulario, confirmar } from '../ui.js?v=236';
-import { gerarContrato } from '../docs/contrato.js?v=236';
+import { store } from '../store.js?v=237';
+import { metricas, faixaProposta } from '../calc.js?v=237';
+import { brl, esc, dataBR, diasAte, diasTxt, toast } from '../util.js?v=237';
+import { ic, flor } from '../icons.js?v=237';
+import { formulario, confirmar } from '../ui.js?v=237';
+import { gerarContrato } from '../docs/contrato.js?v=237';
 
 function campos() {
   const clientes = store.todos('cliente').map((c) => ({ v: c.id, t: c.nome }));
@@ -89,7 +89,7 @@ function bloco(c) {
   const atraso = c.multaAtrasoPct != null ? `Multa de ${c.multaAtrasoPct}% mais juros de ${c.jurosAtrasoPct ?? 0}% ao mês${c.diasCarencia ? `, após ${c.diasCarencia} dias úteis de atraso` : ''}` : '';
   return `<div class="card c4" id="c-${c.id}">
     <div class="cli-h"><div class="cli-id"><div class="cli-logo">${cli?.imagem ? `<img src="${esc(cli.imagem)}" alt="">` : ic('doc')}</div>
-      <div><h2>${esc(nome)}</h2><p class="lbl">${esc(c.objeto || '')}</p><div class="actions" style="margin-top:6px"><span class="chip ${st[0]}">${st[1]}</span></div></div></div>
+      <div><h2>${esc(nome)}</h2><p class="lbl">${esc(c.objeto || '')}</p><div class="actions" style="margin-top:6px"><span class="chip ${st[0]}">${st[1]}</span>${c.assinadoOnline ? '<span class="chip ok">Assinado online</span>' : ''}</div></div></div>
       <div class="money num">${c.fim ? dataBR(c.fim) : '–'}<small>vigência até${d !== null ? ` · ${diasTxt(d)}` : ''}</small></div></div>
     <dl class="kv">
       ${item('Vigência', c.inicio && c.fim ? `${c.prazoMeses ? c.prazoMeses + ' meses, de ' : 'De '}${dataBR(c.inicio)} a ${dataBR(c.fim)}` : '')}
@@ -107,7 +107,7 @@ function bloco(c) {
       <div><div class="k">Contratada</div><div class="v" data-empresa></div></div>
     </div>
     <div class="actions" style="margin-top:16px">
-      <button class="btn pri sm" data-act="gerar-contrato" data-id="${c.id}">${ic('download')}Gerar contrato em PDF</button>
+      <button class="btn pri sm" data-act="gerar-contrato" data-id="${c.id}">${ic('download')}${c.assinadoOnline ? 'Contrato assinado (PDF)' : 'Gerar contrato em PDF'}</button>
       <button class="btn sec sm" data-act="editar-contrato" data-id="${c.id}">${ic('edit')}Editar</button>
     </div></div>`;
 }

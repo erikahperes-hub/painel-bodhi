@@ -1,7 +1,7 @@
-import { store } from './store.js?v=236';
-import { sum, diasAte, diasTxt, dataBR } from './util.js?v=236';
-import { atrasada } from './conteudo.js?v=236';
-import { igApi } from './instagram-api.js?v=236';
+import { store } from './store.js?v=237';
+import { sum, diasAte, diasTxt, dataBR } from './util.js?v=237';
+import { atrasada } from './conteudo.js?v=237';
+import { igApi } from './instagram-api.js?v=237';
 
 export function faixaProposta(p) {
   const valores = (p.pacotes || []).map((x) => Number(x.preco) || 0).filter((v) => v > 0);
@@ -162,7 +162,18 @@ export function alertas() {
     lista.push({ nivel: 1, tipo: 'warn', tag: 'Encerrando', icone: 'alert', rota: 'clientes', ref: c.id,
       titulo: c.nome, texto: c.encerramentoNota || `está em encerramento. Restam ${m.ativos.length} clientes fixos depois disso.` });
   });
+  // Propostas enviadas para assinatura online: o que o cliente fez pelo link.
+  store.orcamentos().forEach((o) => {
+    const nome = store.obter('proposta', o.proposta_id)?.clienteNome || o.dados?.razao || 'Cliente';
+    const base = { rota: 'propostas', ref: o.proposta_id, titulo: nome };
+    if (o.assinada_em && !(o.bodhi || []).length) lista.push({ ...base, nivel: 0, tipo: 'warn', tag: 'Contrato assinado', icone: 'doc', texto: 'assinou o contrato pelo link. Falta a assinatura da Bôdhi Marketing (botão na proposta).' });
+    else if (!o.ativo || o.assinada_em) return;
+    else if (o.conversar_em && !o.aceita_em) lista.push({ ...base, nivel: 0, tipo: 'warn', tag: 'Quer conversar', icone: 'comment', texto: o.conversar_msg ? `quer conversar antes de aceitar: ${o.conversar_msg}` : 'quer conversar antes de aceitar a proposta.' });
+    else if (o.aceita_em) lista.push({ ...base, nivel: 1, tipo: 'info', tag: 'Proposta aceita', icone: 'check', texto: o.dados_em ? 'aceitou e preencheu os dados. Falta assinar o contrato.' : 'aceitou a proposta. Falta preencher os dados e assinar.' });
+  });
   m.abertas.forEach((p) => {
+    const o = store.orcamentoDaProposta(p.id);
+    if (o && (o.aceita_em || o.conversar_em)) return;
     lista.push({ nivel: 2, tipo: 'info', tag: 'Aguardando retorno', icone: 'send', rota: 'propostas', ref: p.id,
       titulo: p.clienteNome, texto: `${p.titulo}: proposta enviada, aguardando resposta.` });
   });

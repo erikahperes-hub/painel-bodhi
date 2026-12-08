@@ -1,7 +1,7 @@
-import { store } from '../store.js?v=236';
-import { esc, toast, baixar, hojeISO } from '../util.js?v=236';
-import { ic } from '../icons.js?v=236';
-import { formulario, confirmar } from '../ui.js?v=236';
+import { store } from '../store.js?v=237';
+import { esc, toast, baixar, hojeISO } from '../util.js?v=237';
+import { ic } from '../icons.js?v=237';
+import { formulario, confirmar } from '../ui.js?v=237';
 
 export default {
   titulo: () => 'Configurações',
@@ -81,6 +81,7 @@ export default {
         campos: [
           { nome: 'razao', rotulo: 'Razão social', obrigatorio: true }, { nome: 'cnpj', rotulo: 'CNPJ' },
           { nome: 'endereco', rotulo: 'Endereço', cheio: true }, { nome: 'representante', rotulo: 'Representante legal', cheio: true },
+          { nome: 'whatsapp', rotulo: 'WhatsApp da Bôdhi', placeholder: '(11) 99999-9999', ajuda: 'Aparece para o cliente na página da proposta, no botão "Falar com a Bôdhi".' },
         ],
         valores: e,
         async aoSalvar(v) { await store.salvarCfg('empresa', v); toast('Dados salvos'); },
