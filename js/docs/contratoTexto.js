@@ -1,5 +1,5 @@
-import { logo } from '../logo.js?v=237';
-import { esc, brl, extenso, dataBR, dataExtenso, parseData } from '../util.js?v=237';
+import { logo } from '../logo.js?v=238';
+import { esc, brl, extenso, dataBR, dataExtenso, parseData } from '../util.js?v=238';
 
 // Monta o contrato a partir só dos dados recebidos (sem ler o painel). Usado pelo painel (Contratos)
 // e pela página do cliente (assinar.html), para os dois mostrarem exatamente o mesmo texto.

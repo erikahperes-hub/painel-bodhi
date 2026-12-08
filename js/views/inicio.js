@@ -1,9 +1,9 @@
-import { store } from '../store.js?v=237';
-import { alertas } from '../calc.js?v=237';
-import { esc, dataBR, hojeISO, toast } from '../util.js?v=237';
-import { ic } from '../icons.js?v=237';
-import { FORMATOS, etapaDe, pecas, diasEsperando, textoEspera, prazoAjuste } from '../conteudo.js?v=237';
-import { abrirTarefa } from '../tarefa.js?v=237';
+import { store } from '../store.js?v=238';
+import { alertas } from '../calc.js?v=238';
+import { esc, dataBR, hojeISO, toast } from '../util.js?v=238';
+import { ic } from '../icons.js?v=238';
+import { FORMATOS, etapaDe, pecas, diasEsperando, textoEspera, prazoAjuste } from '../conteudo.js?v=238';
+import { abrirTarefa } from '../tarefa.js?v=238';
 
 // "Sua semana": o que vence nos próximos 7 dias (e o que já atrasou) e o que está esperando o cliente responder.
 // O filtro Minhas / Todas fica gravado neste navegador.
