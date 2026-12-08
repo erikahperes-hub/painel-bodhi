@@ -1,9 +1,9 @@
-import { store } from '../store.js?v=235';
-import { alertas } from '../calc.js?v=235';
-import { esc, dataBR, hojeISO, toast } from '../util.js?v=235';
-import { ic } from '../icons.js?v=235';
-import { FORMATOS, etapaDe, pecas, diasEsperando, textoEspera, prazoAjuste } from '../conteudo.js?v=235';
-import { abrirTarefa } from '../tarefa.js?v=235';
+import { store } from '../store.js?v=236';
+import { alertas } from '../calc.js?v=236';
+import { esc, dataBR, hojeISO, toast } from '../util.js?v=236';
+import { ic } from '../icons.js?v=236';
+import { FORMATOS, etapaDe, pecas, diasEsperando, textoEspera, prazoAjuste } from '../conteudo.js?v=236';
+import { abrirTarefa } from '../tarefa.js?v=236';
 
 // "Sua semana": o que vence nos próximos 7 dias (e o que já atrasou) e o que está esperando o cliente responder.
 // O filtro Minhas / Todas fica gravado neste navegador.
@@ -48,7 +48,7 @@ function semana() {
   </section>`;
 }
 
-// "Para hoje": lista pessoal de tarefas do dia. Cada pessoa vê só as dela (campo dono = e-mail de quem anotou).
+// "To-dos": lista pessoal do dia. Cada pessoa vê só as dela (campo dono = e-mail de quem anotou).
 // O que fica sem check passa sozinho para o dia seguinte; o que foi feito aparece embaixo só no dia em que foi feito.
 const dono = () => store.emailUsuario() || 'local';
 const minhasNotas = () => store.todos('anotacao').filter((n) => n.dono === dono());
@@ -65,14 +65,14 @@ function paraHoje() {
   const feitas = notas.filter((n) => n.feita && String(n.feitaEm || '').slice(0, 10) === hoje);
   const futuras = notas.filter((n) => !n.feita && n.dia > hoje);
   const item = (n, tipo) => `<li class="nota${n.feita ? ' feita' : ''}">
-      <button type="button" class="nota-ck" data-act="nota-check" data-id="${esc(n.id)}" aria-pressed="${!!n.feita}" aria-label="${n.feita ? 'Desmarcar' : 'Marcar como feita'}: ${esc(n.texto)}">${n.feita ? ic('check') : ''}</button>
+      <button type="button" class="nota-ck" data-act="nota-check" data-id="${esc(n.id)}" aria-pressed="${!!n.feita}" aria-label="${n.feita ? 'Desmarcar' : 'Marcar como feito'}: ${esc(n.texto)}">${n.feita ? ic('check') : ''}</button>
       <span class="nota-t">${esc(n.texto)}${tipo !== 'feita' && n.dia !== hoje ? `<small class="nota-dia${n.dia < hoje ? ' velha' : ''}">${esc(diaCurto(n.dia, hoje))}</small>` : ''}</span>
       <span class="nota-b">${tipo === 'aberta' ? `<button type="button" data-act="nota-amanha" data-id="${esc(n.id)}" title="Passar para amanhã" aria-label="Passar para amanhã">${ic('chev')}</button>` : ''}${tipo === 'futura' ? `<button type="button" data-act="nota-hoje" data-id="${esc(n.id)}" title="Trazer para hoje" aria-label="Trazer para hoje">${ic('calendar')}</button>` : ''}<button type="button" data-act="nota-x" data-id="${esc(n.id)}" title="Apagar" aria-label="Apagar: ${esc(n.texto)}">${ic('x')}</button></span>
     </li>`;
   const total = abertas.length + feitas.length;
   return `<div class="card sem-card sem-notas">
-    <div class="card-h"><div><h2>Para hoje</h2><p class="sub">${total ? `${feitas.length} de ${total} ${total === 1 ? 'feita' : 'feitas'} · só você vê` : 'Suas tarefas do dia · só você vê'}</p></div></div>
-    <form class="nota-novo" data-nota-form><input data-nota-in placeholder="Anotar e apertar Enter" aria-label="Nova tarefa para hoje" maxlength="200" autocomplete="off"><button type="submit" class="btn pri sm" aria-label="Adicionar">${ic('plus')}</button></form>
+    <div class="card-h"><div><h2>To-dos</h2><p class="sub">${total ? `${feitas.length} de ${total} ${total === 1 ? 'feito' : 'feitos'} hoje · só você vê` : 'Do dia · só você vê'}</p></div></div>
+    <form class="nota-novo" data-nota-form><input data-nota-in placeholder="Anotar e apertar Enter" aria-label="Novo to-do" maxlength="200" autocomplete="off"><button type="submit" class="btn pri sm" aria-label="Adicionar">${ic('plus')}</button></form>
     <ul class="nota-l">${abertas.map((n) => item(n, 'aberta')).join('')}${feitas.map((n) => item(n, 'feita')).join('')}</ul>
     ${!total ? '<p class="sem-vazio">Nada anotado para hoje.</p>' : ''}
     ${futuras.length ? `<details class="nota-fut"><summary>Próximos dias (${futuras.length})</summary><ul class="nota-l">${futuras.map((n) => item(n, 'futura')).join('')}</ul></details>` : ''}

@@ -1723,7 +1723,7 @@ textarea.ft-titulo{resize:none;overflow:hidden;display:block}
 .peca-espera{display:flex;align-items:center;gap:5px;margin-top:6px;font:700 11.5px var(--ui);color:#7A5B1E}
 .peca-espera svg{width:12px;height:12px}
 .peca-espera.forte{color:var(--coral-ink)}
-/* Para hoje: lista pessoal do dia, ao lado de Sua semana */
+/* To-dos: lista pessoal do dia, ao lado de Sua semana */
 .sem-espera .sem-t b,.sem-notas .sem-t b{white-space:normal}
 @media (max-width:1180px) and (min-width:861px){.semana{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.sem-principal{grid-column:1/-1}}
 .nota-novo{display:flex;gap:8px;margin:4px 0 10px}

@@ -1,12 +1,12 @@
-import { store } from './store.js?v=235';
-import { esc, toast, dataBR, urlSegura, diasAte } from './util.js?v=235';
-import { ic } from './icons.js?v=235';
-import { confirmar, abrirGaveta, abrirModal } from './ui.js?v=235';
-import { ETAPAS, FORMATOS, REDES, atrasada, prazoAjuste } from './conteudo.js?v=235';
-import { idDrive, avisoLinkDrive, urlAbrir, urlBaixar, urlImagem, urlPlayer } from './drive.js?v=235';
-import { escolherDaPasta } from './drive-escolher.js?v=235';
-import { prepararGoogle, tokenValido, entrarGoogle, pastaDestino, enviarArquivo, nomeDoArquivo, compartilharPublico } from './drive-envio.js?v=235';
-import { config } from './config.js?v=235';
+import { store } from './store.js?v=236';
+import { esc, toast, dataBR, urlSegura, diasAte } from './util.js?v=236';
+import { ic } from './icons.js?v=236';
+import { confirmar, abrirGaveta, abrirModal } from './ui.js?v=236';
+import { ETAPAS, FORMATOS, REDES, atrasada, prazoAjuste } from './conteudo.js?v=236';
+import { idDrive, avisoLinkDrive, urlAbrir, urlBaixar, urlImagem, urlPlayer } from './drive.js?v=236';
+import { escolherDaPasta } from './drive-escolher.js?v=236';
+import { prepararGoogle, tokenValido, entrarGoogle, pastaDestino, enviarArquivo, nomeDoArquivo, compartilharPublico } from './drive-envio.js?v=236';
+import { config } from './config.js?v=236';
 
 // Ficha da tarefa de conteúdo. Pensada para o dia a dia de quem cria posts:
 //  - em cima, o caminho da tarefa (planejamento até publicado) com o próximo passo em destaque;
