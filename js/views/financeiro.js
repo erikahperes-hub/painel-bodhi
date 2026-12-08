@@ -1,9 +1,9 @@
-import { store } from '../store.js?v=232';
-import { metricas, resumoMes, panoramaAno } from '../calc.js?v=232';
-import { brl, esc, dataBR, toast, hojeISO, mesNome, norm, sum, debounce, baixar } from '../util.js?v=232';
-import { ic, flor } from '../icons.js?v=232';
-import { asaas } from '../asaas.js?v=232';
-import { formulario } from '../ui.js?v=232';
+import { store } from '../store.js?v=233';
+import { metricas, resumoMes, panoramaAno } from '../calc.js?v=233';
+import { brl, esc, dataBR, toast, hojeISO, mesNome, norm, sum, debounce, baixar } from '../util.js?v=233';
+import { ic, flor } from '../icons.js?v=233';
+import { asaas } from '../asaas.js?v=233';
+import { formulario } from '../ui.js?v=233';
 
 const CORES = ['#073F56', '#23BB84', '#E96A6A', '#292B2D'];
 const STATUS_PAG = { pago: ['ok', 'Pago'], pendente: ['info', 'Pendente'], atrasado: ['warn', 'Atrasado'], outro: ['mute', 'Outro'] };
@@ -323,7 +323,7 @@ function abaMes() {
 
       <div class="card c2"><h2>Receita por cliente</h2><p class="sub">Participação de cada contrato fixo</p>
         ${m.mrr ? `<div class="row-flex"><div class="donut">${donut(itens, m.mrr)}<div class="d-c"><b class="num">${brl(m.mrr)}</b><span>por mês</span></div></div><div class="legend">${legenda}</div></div>` : '<p class="lbl">Cadastre clientes com valor mensal.</p>'}
-        <div class="hintbox">Ticket médio ${brl(m.ticket)} por cliente${m.maior ? ` · maior contrato: ${esc(m.maior.nome)}` : ''}.${m.encerrando.length ? ` ${esc(m.encerrando.map((c) => `${c.nome} contribuiu ${brl(c.mensalidade)} por mês`).join('; '))} até o encerramento e não entra na receita recorrente.` : ''}</div>
+        <div class="hintbox">Ticket médio ${brl(m.ticket)} por cliente${m.maior ? ` · maior contrato: ${esc(m.maior.nome)} (${m.maiorParte}% da receita fixa${m.maiorParte >= 60 ? ', atenção: depende muito de um cliente' : ''})` : ''}.${m.encerrando.length ? ` ${esc(m.encerrando.map((c) => `${c.nome} contribuiu ${brl(c.mensalidade)} por mês`).join('; '))} até o encerramento e não entra na receita recorrente.` : ''}</div>
       </div>
       <div class="card c2" data-asaas><p class="lbl">Carregando…</p></div>
 

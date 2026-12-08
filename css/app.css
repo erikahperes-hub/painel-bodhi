@@ -1724,3 +1724,21 @@ textarea.ft-titulo{resize:none;overflow:hidden;display:block}
 .peca-espera svg{width:12px;height:12px}
 .peca-espera.forte{color:var(--coral-ink)}
 @media (max-width:860px){.semana{grid-template-columns:minmax(0,1fr)}.sem-lista{max-height:none}}
+
+/* Tarefa mais curta (08/12/2026): links extras, anexos e histórico recolhidos em "Mais detalhes" */
+.ft-extra{margin-top:16px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.ft-extra>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;font:700 14px var(--ui);color:var(--ink)}
+.ft-extra>summary::-webkit-details-marker{display:none}
+.ft-extra>summary::after{content:'';margin-left:auto;width:8px;height:8px;border-right:2px solid var(--ink-3);border-bottom:2px solid var(--ink-3);transform:rotate(45deg);transition:transform .15s}
+.ft-extra[open]>summary::after{transform:rotate(-135deg)}
+.ft-extra>summary small{font:500 12.5px var(--ui);color:var(--ink-3)}
+.ft-extra-c{padding:0 16px 14px;border-top:1px solid var(--line)}
+.ft-extra-c .ft-s{margin-top:14px}
+.ft-extra-c .ft-links-x h3{margin-bottom:0}
+.ft-extra-c .ft-hist{margin-top:18px}
+.ini-atencao{margin-top:18px}
+/* Prazo para devolver o ajuste (dentro do aviso "O cliente pediu ajuste") */
+.ft-prazo{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-top:10px}
+.ft-prazo label{font:700 13px var(--ui);color:var(--ink)}
+.ft-prazo input{width:auto;min-height:38px;padding:6px 10px}
+.ft-prazo small{flex-basis:100%;font:500 12px var(--ui);color:var(--ink-3)}

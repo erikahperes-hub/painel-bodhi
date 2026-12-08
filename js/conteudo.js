@@ -1,5 +1,5 @@
-import { store } from './store.js?v=232';
-import { diasAte } from './util.js?v=232';
+import { store } from './store.js?v=233';
+import { diasAte } from './util.js?v=233';
 
 // Etapas do caminho de cada tarefa de conteúdo, na ordem em que acontecem.
 export const ETAPAS = [
@@ -73,6 +73,26 @@ export const diasEsperando = (p) => {
   return Number.isFinite(dias) && dias >= 0 ? dias : null;
 };
 export const textoEspera = (d) => (d === 0 ? 'enviado hoje' : d === 1 ? 'esperando há 1 dia' : `esperando há ${d} dias`);
-export const pecasArquivadas = () => store.todos('conteudo').filter((p) => p.arquivada);
+
+// Prazo para devolver um ajuste ao cliente. Quando o cliente pede alteração (no conteúdo ou na ideia do planejamento),
+// o painel sugere 2 dias úteis depois do pedido; a equipe pode trocar a data na tarefa (campo prazoAjuste).
+// Uma data escolhida antes de um pedido novo é ignorada (vale a sugestão do pedido novo). null = não está em ajuste.
+const isoLocal = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const maisDiasUteis = (desde, n) => { const d = new Date(desde); if (Number.isNaN(d.getTime())) return null; let f = 0; while (f < n) { d.setDate(d.getDate() + 1); if (d.getDay() !== 0 && d.getDay() !== 6) f++; } return isoLocal(d); };
+export const pedidoDeAjuste = (p) => {
+  const doCliente = (p.historico || []).filter((h) => h.acao === 'ajustar' || h.acao === 'plano_ajustar').map((h) => h.quando);
+  const daEquipe = (p.atividade || []).filter((a) => /para Ajustes/i.test(a.t || '')).map((a) => a.d);
+  const todos = [...doCliente, ...daEquipe].filter(Boolean).sort();
+  return todos[todos.length - 1] || p.atualizadoEm || p.criadoEm || null;
+};
+export const prazoAjuste = (p) => {
+  if (p.concluida || p.arquivada || p.etapa === 'publicado') return null;
+  if (p.etapa !== 'ajustes' && p.planejamento !== 'ajustes') return null;
+  const desde = pedidoDeAjuste(p);
+  const diaPedido = desde ? isoLocal(new Date(desde)) : '';
+  if (p.prazoAjuste && (!diaPedido || p.prazoAjuste >= diaPedido)) return p.prazoAjuste;
+  return desde ? maisDiasUteis(desde, 2) : null;
+};
+export const pecasArquivadas =() => store.todos('conteudo').filter((p) => p.arquivada);
 
 export const pecasDoCliente = (clienteId) => pecas().filter((p) => p.clienteId === clienteId);

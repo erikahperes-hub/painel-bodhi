@@ -1,12 +1,12 @@
-import { store } from './store.js?v=232';
-import { esc, toast, dataBR, urlSegura, diasAte } from './util.js?v=232';
-import { ic } from './icons.js?v=232';
-import { confirmar, abrirGaveta, abrirModal } from './ui.js?v=232';
-import { ETAPAS, FORMATOS, REDES, atrasada } from './conteudo.js?v=232';
-import { idDrive, avisoLinkDrive, urlAbrir, urlBaixar, urlImagem, urlPlayer } from './drive.js?v=232';
-import { escolherDaPasta } from './drive-escolher.js?v=232';
-import { prepararGoogle, tokenValido, entrarGoogle, pastaDestino, enviarArquivo, nomeDoArquivo, compartilharPublico } from './drive-envio.js?v=232';
-import { config } from './config.js?v=232';
+import { store } from './store.js?v=233';
+import { esc, toast, dataBR, urlSegura, diasAte } from './util.js?v=233';
+import { ic } from './icons.js?v=233';
+import { confirmar, abrirGaveta, abrirModal } from './ui.js?v=233';
+import { ETAPAS, FORMATOS, REDES, atrasada, prazoAjuste } from './conteudo.js?v=233';
+import { idDrive, avisoLinkDrive, urlAbrir, urlBaixar, urlImagem, urlPlayer } from './drive.js?v=233';
+import { escolherDaPasta } from './drive-escolher.js?v=233';
+import { prepararGoogle, tokenValido, entrarGoogle, pastaDestino, enviarArquivo, nomeDoArquivo, compartilharPublico } from './drive-envio.js?v=233';
+import { config } from './config.js?v=233';
 
 // Ficha da tarefa de conteúdo. Pensada para o dia a dia de quem cria posts:
 //  - em cima, o caminho da tarefa (planejamento até publicado) com o próximo passo em destaque;
@@ -217,13 +217,25 @@ export function abrirTarefa(p = null, padrao = {}) {
   };
 
   // Arte e arquivos num lugar só (lado direito): prévia do post, miniaturas, campo para adicionar e opções extras.
-  const arte = (t) => `<section class="ft-arte"><h3>Arquivos</h3><div data-arquivos>${arquivos(t)}</div>
-    <details class="ft-mais"><summary>Mais opções</summary>
+  const arte = (t) => `<section class="ft-arte"><h3>Arquivos</h3><div data-arquivos>${arquivos(t)}</div></section>`;
+
+  // O que se usa pouco fica recolhido num bloco só ("Mais detalhes"): links extras, anexos da equipe e histórico.
+  // Comentários, roteiro, legenda e arquivos continuam sempre à vista.
+  const resumoExtra = (t) => {
+    const n = (t.anexos || []).length;
+    const partes = ['links extras', n ? `${n} ${n === 1 ? 'anexo' : 'anexos'}` : 'anexos', 'histórico'];
+    return partes.join(', ');
+  };
+  const extra = (t) => `<details class="ft-extra" data-extra><summary><span class="ft-extra-t">Mais detalhes</span><small data-extra-res>${esc(resumoExtra(t))}</small></summary>
+    <div class="ft-extra-c">
+      <section class="ft-s ft-links-x"><h3>Links extras</h3>
       <label class="ft-lbl" for="ft_link">Arquivo editável (só a equipe vê)</label><input id="ft_link" data-campo="link" value="${esc(t.link || '')}" placeholder="Canva, Drive ou onde estiver">
       <label class="ft-lbl" for="ft_video">Vídeo no Drive (só a equipe vê)</label><input id="ft_video" data-campo="videoDrive" value="${esc(t.videoDrive || '')}" placeholder="Link do vídeo no Drive">
       <label class="ft-lbl" for="ft_ig">Link do post no Instagram</label><input id="ft_ig" data-campo="igLink" value="${esc(t.igLink || '')}" placeholder="https://www.instagram.com/p/…">
-      <label class="ft-ck"><input type="checkbox" data-collab ${t.collab ? 'checked' : ''}><span>Collab: outro perfil postou e nos chamou de colaborador (sem arquivo nosso). Se a gente postou, não marque.</span></label>
-    </details></section>`;
+      <label class="ft-ck"><input type="checkbox" data-collab ${t.collab ? 'checked' : ''}><span>Collab: outro perfil postou e nos chamou de colaborador (sem arquivo nosso). Se a gente postou, não marque.</span></label></section>
+      ${config.anexosAtivos && (t.id || id) ? anexosSecao(t) : ''}
+      <div data-hist>${historico(t)}</div>
+    </div></details>`;
 
   // Aprovação da ideia e do roteiro pelo cliente (antes de produzir). A equipe só envia ou cancela o envio;
   // "alteração pedida" e "aprovado" vêm da resposta do cliente no link dele.
@@ -236,23 +248,26 @@ export function abrirTarefa(p = null, padrao = {}) {
     return `${botao('aprovacao', 'Enviar ideia para o cliente aprovar')}<span class="ft-ajuda-l">O cliente lê a ideia e o roteiro no link dele. Só envie depois de revisar o texto.</span>`;
   };
 
+  // Prazo para devolver o ajuste: sugerido em 2 dias úteis depois do pedido; a equipe pode trocar. Aparece em "Sua semana".
+  const campoPrazo = (t) => {
+    const pz = prazoAjuste(t);
+    if (!pz) return '';
+    return `<div class="ft-prazo"><label for="ft_prazo">Devolver ao cliente até</label><input id="ft_prazo" type="date" data-campo="prazoAjuste" value="${esc(pz)}"><small>${t.prazoAjuste === pz ? 'Data escolhida pela equipe.' : 'Sugestão: 2 dias úteis depois do pedido. Pode trocar.'}</small></div>`;
+  };
+
   const esquerda = (t) => {
     const ajustes = mostraAjuste(t);
     const ajustesPlano = t.planejamento === 'ajustes' || (t.ajustePlano && !['aprovacao', 'aprovado'].includes(t.planejamento || ''));
     return `
-      ${ajustes ? `<section class="ft-s ft-alerta"><h3>${ic('alert')}O cliente pediu ajuste</h3><textarea data-campo="ajuste" rows="2" placeholder="O que o cliente pediu para mudar">${esc(t.ajuste || '')}</textarea></section>` : ''}
-      ${ajustesPlano ? `<section class="ft-s ft-alerta"><h3>${ic('alert')}Alteração pedida no planejamento</h3><textarea data-campo="ajustePlano" rows="2" placeholder="O que o cliente pediu para mudar na ideia ou no roteiro">${esc(t.ajustePlano || '')}</textarea></section>` : ''}
+      ${ajustes ? `<section class="ft-s ft-alerta"><h3>${ic('alert')}O cliente pediu ajuste</h3><textarea data-campo="ajuste" rows="2" placeholder="O que o cliente pediu para mudar">${esc(t.ajuste || '')}</textarea>${campoPrazo(t)}</section>` : ''}
+      ${ajustesPlano ? `<section class="ft-s ft-alerta"><h3>${ic('alert')}Alteração pedida no planejamento</h3><textarea data-campo="ajustePlano" rows="2" placeholder="O que o cliente pediu para mudar na ideia ou no roteiro">${esc(t.ajustePlano || '')}</textarea>${ajustes ? '' : campoPrazo(t)}</section>` : ''}
       <section class="ft-s"><h3>Ideia e roteiro</h3><textarea data-campo="roteiro" rows="4" placeholder="Qual é a ideia? Como é o vídeo, cena a cena? Quando o planejamento é enviado para aprovação, o cliente lê este texto: escreva sem comentário interno.">${esc(t.roteiro || '')}</textarea><div class="ft-plano" data-plano>${planoLinha(t)}</div></section>
-      <section class="ft-s"><div class="ft-h"><h3>Legenda</h3><span class="ft-h-d"><small class="ft-cont" data-cont>${contar(t.legenda)}</small><button type="button" class="btn ghost sm" data-t="copiar">${ic('link')}Copiar</button></span></div><textarea data-campo="legenda" rows="4" placeholder="Texto que o cliente vê junto com a arte na hora de aprovar.">${esc(t.legenda || '')}</textarea></section>
-      ${config.anexosAtivos && (t.id || id) ? anexosSecao(t) : ''}`; // caixa "Anexos" escondida até rodar supabase/anexos.sql e ligar config.anexosAtivos
+      <section class="ft-s"><div class="ft-h"><h3>Legenda</h3><span class="ft-h-d"><small class="ft-cont" data-cont>${contar(t.legenda)}</small><button type="button" class="btn ghost sm" data-t="copiar">${ic('link')}Copiar</button></span></div><textarea data-campo="legenda" rows="4" placeholder="Texto que o cliente vê junto com a arte na hora de aprovar.">${esc(t.legenda || '')}</textarea></section>`; // Anexos e histórico ficam em "Mais detalhes" (extra)
   };
 
   // Comentários em destaque; os fixados ficam no alto (é para onde vão os combinados que não podem se perder).
   // O que mudou na tarefa (etapa, responsável, data...) fica recolhido, para não poluir.
-  const conversa = (t) => {
-    const coms = [...(t.comentarios || [])].sort((x, y) => String(x.d).localeCompare(String(y.d)));
-    const fixados = coms.filter((c) => c.fixado);
-    const resto = coms.filter((c) => !c.fixado);
+  const historico = (t) => {
     // Histórico: o que a equipe mudou (etapa, responsável, data...) junto com o que o cliente fez no link dele
     // (aprovou, pediu alteração e o que pediu, com dia e hora). Os mais recentes primeiro.
     const ativ = (t.atividade || []).map((a) => ({ d: a.d, a: a.a, t: a.t, tipo: 'equipe' }));
@@ -266,12 +281,19 @@ export function abrirTarefa(p = null, padrao = {}) {
         t: aprovou ? (plano ? 'aprovou a ideia do planejamento' : 'aprovou o conteúdo') : (plano ? 'pediu alteração na ideia do planejamento' : 'pediu alteração') });
     }
     ativ.sort((x, y) => String(y.d).localeCompare(String(x.d)));
-    const com = (c) => `<li class="ft-m${c.fixado ? ' fixado' : ''}"><i class="ft-av g">${esc(inicial(c.a))}</i><div class="ft-balao"><div class="ft-m-h"><b>${esc(primeiroNome(c.a))}</b><small>${c.fixado ? 'Fixado · ' : ''}${esc(quando(c.d))}</small>${c.id ? `<span class="ft-m-b"><button type="button" class="ft-m-p${c.fixado ? ' on' : ''}" data-t="fixar" data-id="${esc(c.id)}" aria-label="${c.fixado ? 'Desafixar comentário' : 'Fixar comentário no alto'}" title="${c.fixado ? 'Desafixar' : 'Fixar no alto'}">${ic('bookmark')}</button><button type="button" class="ft-m-x" data-t="rm-com" data-id="${esc(c.id)}" aria-label="Excluir comentário" title="Excluir comentário">${ic('x')}</button></span>` : ''}</div><p>${links(c.t)}</p></div></li>`;
     const ev = (a) => `<li class="ft-ev ${a.tipo}">${a.a ? `<b>${esc(a.tipo === 'equipe' ? primeiroNome(a.a) : a.a)}</b> ` : ''}${esc(a.t)} <small>${esc(quando(a.d))}</small>${a.detalhe ? `<p class="ft-ev-d">${links(a.detalhe)}</p>` : ''}</li>`;
+    return ativ.length ? `<section class="ft-hist"><h3>Histórico <span class="ft-n">${ativ.length}</span></h3><ul class="ft-conv">${ativ.map(ev).join('')}</ul></section>` : '';
+  };
+
+  const conversa = (t) => {
+    const coms = [...(t.comentarios || [])].sort((x, y) => String(x.d).localeCompare(String(y.d)));
+    const fixados = coms.filter((c) => c.fixado);
+    const resto = coms.filter((c) => !c.fixado);
+    const com = (c) => `<li class="ft-m${c.fixado ? ' fixado' : ''}"><i class="ft-av g">${esc(inicial(c.a))}</i><div class="ft-balao"><div class="ft-m-h"><b>${esc(primeiroNome(c.a))}</b><small>${c.fixado ? 'Fixado · ' : ''}${esc(quando(c.d))}</small>${c.id ? `<span class="ft-m-b"><button type="button" class="ft-m-p${c.fixado ? ' on' : ''}" data-t="fixar" data-id="${esc(c.id)}" aria-label="${c.fixado ? 'Desafixar comentário' : 'Fixar comentário no alto'}" title="${c.fixado ? 'Desafixar' : 'Fixar no alto'}">${ic('bookmark')}</button><button type="button" class="ft-m-x" data-t="rm-com" data-id="${esc(c.id)}" aria-label="Excluir comentário" title="Excluir comentário">${ic('x')}</button></span>` : ''}</div><p>${links(c.t)}</p></div></li>`;
     return `<h3>Comentários${coms.length ? ` <span class="ft-n">${coms.length}</span>` : ''}</h3>
       ${fixados.length ? `<ul class="ft-conv ft-fix">${fixados.map(com).join('')}</ul>` : ''}
       <ul class="ft-conv">${resto.map(com).join('') || (fixados.length ? '' : '<li class="ft-vazio">Nenhum comentário ainda. Use este espaço para combinados, legendas alternativas e avisos da equipe. Para não perder um aviso, clique no marcador do comentário para fixá-lo no alto.</li>')}</ul>
-      ${ativ.length ? `<section class="ft-hist"><h3>Histórico <span class="ft-n">${ativ.length}</span></h3><ul class="ft-conv">${ativ.map(ev).join('')}</ul></section>` : ''}`;
+      `;
   };
 
   const rodapeConversa = () => `<form class="ft-novo" data-novo><i class="ft-av g">${esc(inicial(quem()))}</i><textarea rows="1" data-comentar placeholder="Escreva um comentário (Enter envia)" aria-label="Comentário"></textarea><button type="submit" class="btn pri sm" aria-label="Enviar comentário">${ic('send')}</button></form>`;
@@ -285,6 +307,7 @@ export function abrirTarefa(p = null, padrao = {}) {
           <div class="ft-dir-c">
             <div data-detalhes>${detalhes(t)}</div>
             ${arte(t)}
+            ${extra(t)}
             <section class="ft-conv-w" data-conversa>${id ? conversa(t) : ''}</section>
           </div>
           ${id ? rodapeConversa() : '<div class="ft-novo cria"><button type="button" class="btn sec" data-t="fechar">Cancelar</button><button type="button" class="btn pri" data-t="criar">Criar tarefa</button></div>'}
@@ -327,7 +350,7 @@ export function abrirTarefa(p = null, padrao = {}) {
     q('.ft-jor').outerHTML = jornada(t);
   };
   const pintarLado = () => { q('[data-previa]')?.replaceChildren?.(); q('[data-detalhes]').innerHTML = detalhes(atual()); pintarTopo(); };
-  const pintarConversa = () => { const el = q('[data-conversa]'); if (el) el.innerHTML = id ? conversa(atual()) : ''; };
+  const pintarConversa = () => { const el = q('[data-conversa]'); if (el) el.innerHTML = id ? conversa(atual()) : ''; const h = q('[data-hist]'); if (h) h.innerHTML = historico(atual()); };
   const pintarArquivos = () => { q('[data-arquivos]').innerHTML = arquivos(atual()); q('[data-previa]')?.replaceChildren?.(); verificarAcesso(); };
 
   // Arquivo privado no Drive = o cliente e a prévia não conseguem abrir (era a causa de "não visualiza"). Aqui o painel avisa
@@ -482,7 +505,7 @@ export function abrirTarefa(p = null, padrao = {}) {
   // Envio do computador para o Drive (Aprovação / cliente / mês). O login do Google precisa de um clique; depois dele, outro clique abre a escolha do arquivo.
   // Anexos da equipe: envio, abrir/baixar e remover.
   const statusAnexo = (txt) => { const s = q('[data-anexo-st]'); if (s) s.textContent = txt; };
-  const pintarAnexos = () => { const el = q('[data-anexos]'); if (el) el.outerHTML = anexosSecao(atual()); };
+  const pintarAnexos = () => { const el = q('[data-anexos]'); if (el) el.outerHTML = anexosSecao(atual()); const r = q('[data-extra-res]'); if (r) r.textContent = resumoExtra(atual()); };
   const enviarAnexos = async (lista) => {
     const sb = store.supabase();
     if (!sb) { toast('Anexar funciona só no painel publicado (conectado ao Supabase).', true); return; }
@@ -843,7 +866,7 @@ Qualquer dúvida, é só chamar!`;
     if (el.matches('[data-comentar]')) return;
     const campo = el.dataset.campo;
     if (campo === 'legenda') { const c = q('[data-cont]'); if (c) { c.textContent = contar(el.value); c.classList.toggle('estourou', el.value.length > LIMITE_LEGENDA); } }
-    if (!campo || ['clienteId', 'publicar', 'planejamento'].includes(campo)) return;
+    if (!campo || ['clienteId', 'publicar', 'planejamento', 'prazoAjuste'].includes(campo)) return;
     if (!id) { rascunho = { ...rascunho, [campo]: el.value }; if (campo === 'legenda') q('[data-previa]')?.replaceChildren?.(); return; }
     salvarDepois(el);
   });
@@ -865,6 +888,13 @@ Qualquer dúvida, é só chamar!`;
     }
     const campo = el.dataset.campo;
     if (!campo) return;
+    if (campo === 'prazoAjuste') {
+      if (!el.value || !id) return;
+      await mudar({ prazoAjuste: el.value }, `mudou o prazo do ajuste para ${dataBR(el.value)}`);
+      const s = el.parentElement?.querySelector('small'); if (s) s.textContent = 'Data escolhida pela equipe.';
+      pintarConversa();
+      return;
+    }
     if (['clienteId', 'publicar', 'planejamento'].includes(campo)) {
       const antes = atual()[campo] || '';
       if (campo === 'clienteId' && !el.value && id) { el.value = antes; return; }

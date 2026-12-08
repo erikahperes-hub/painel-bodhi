@@ -1,16 +1,16 @@
-import { store } from '../store.js?v=232';
-import { esc, toast, dataBR, urlSegura, hojeISO, mesNome, norm, slug } from '../util.js?v=232';
-import { ic, flor } from '../icons.js?v=232';
-import { formulario, confirmar, abrirModal } from '../ui.js?v=232';
-import { ETAPAS, FORMATOS, REDES, formatoDe, redeDe, etapaDe, atrasada, pecas, pecasArquivadas, diasEsperando, textoEspera } from '../conteudo.js?v=232';
-import { idDrive, urlAbrir, urlImagem } from '../drive.js?v=232';
-import { feedPerfil } from '../feed-perfil.js?v=232';
-import { igApi } from '../instagram-api.js?v=232';
-import { lerPasta } from '../drive-pasta.js?v=232';
-import { lerTabela } from '../planejamento.js?v=232';
-import { config } from '../config.js?v=232';
-import { histCartao, histMontar, importarHistorico } from '../historico.js?v=232';
-import { abrirTarefa } from '../tarefa.js?v=232';
+import { store } from '../store.js?v=233';
+import { esc, toast, dataBR, urlSegura, hojeISO, mesNome, norm, slug } from '../util.js?v=233';
+import { ic, flor } from '../icons.js?v=233';
+import { formulario, confirmar, abrirModal } from '../ui.js?v=233';
+import { ETAPAS, FORMATOS, REDES, formatoDe, redeDe, etapaDe, atrasada, pecas, pecasArquivadas, diasEsperando, textoEspera, prazoAjuste } from '../conteudo.js?v=233';
+import { idDrive, urlAbrir, urlImagem } from '../drive.js?v=233';
+import { feedPerfil } from '../feed-perfil.js?v=233';
+import { igApi } from '../instagram-api.js?v=233';
+import { lerPasta } from '../drive-pasta.js?v=233';
+import { lerTabela } from '../planejamento.js?v=233';
+import { config } from '../config.js?v=233';
+import { histCartao, histMontar, importarHistorico } from '../historico.js?v=233';
+import { abrirTarefa } from '../tarefa.js?v=233';
 
 const RESPONSAVEIS = ['Érika', 'Milena'];
 // Aprovação do planejamento (ideia e roteiro) pelo cliente, antes de a tarefa ser produzida.
@@ -680,6 +680,7 @@ function cartao(p, mostrarCliente) {
     <button class="peca-t" data-act="editar-peca" data-id="${p.id}">${esc(p.titulo || '(sem título)')}</button>
     <div class="peca-m">${esc(meta)}</div>
     ${faltas(p)}
+    ${(() => { const pz = prazoAjuste(p); if (!pz) return ''; const atr = pz < hojeISO(); return `<div class="peca-espera${atr || pz === hojeISO() ? ' forte' : ''}" title="Prazo para devolver o ajuste ao cliente">${ic('edit')}${atr ? 'ajuste atrasado, era até ' : 'devolver ajuste até '}${esc(dataBR(pz).slice(0, 5))}</div>`; })()}
     ${(() => { const d = diasEsperando(p); return d === null ? '' : `<div class="peca-espera${d >= 3 ? ' forte' : ''}" title="Há quanto tempo o cliente não responde">${ic('calendar')}${esc(textoEspera(d))}</div>`; })()}
     ${p.etapa === 'ajustes' && p.ajuste ? `<div class="peca-aj">${esc(p.ajuste)}</div>` : ''}
     ${p.planejamento === 'ajustes' && p.ajustePlano ? `<div class="peca-aj"><b>Plano:</b> ${esc(p.ajustePlano)}</div>` : ''}
