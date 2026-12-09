@@ -1,9 +1,9 @@
-import { store } from '../store.js?v=240';
-import { toast } from '../util.js?v=240';
-import { documento, abrirDocumento } from './base.js?v=240';
-import { CLAUSULAS_PADRAO, PREAMBULO_PADRAO } from './modeloContrato.js?v=240';
-import { CSS_CONTRATO, variaveisContrato, montarContrato, dataHoraBR } from './contratoTexto.js?v=240';
-import { lerOrcamento, contratoDoOrcamento } from '../orcamento.js?v=240';
+import { store } from '../store.js?v=241';
+import { toast } from '../util.js?v=241';
+import { documento, abrirDocumento } from './base.js?v=241';
+import { CLAUSULAS_PADRAO, PREAMBULO_PADRAO } from './modeloContrato.js?v=241';
+import { CSS_CONTRATO, variaveisContrato, montarContrato, dataHoraBR } from './contratoTexto.js?v=241';
+import { lerOrcamento, contratoDoOrcamento } from '../orcamento.js?v=241';
 
 // Completa o contrato com os dados da ficha do cliente quando faltar algo.
 function comCliente(c) {

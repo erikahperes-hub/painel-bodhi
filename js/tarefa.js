@@ -1,11 +1,11 @@
-import { store } from './store.js?v=240';
-import { esc, toast, dataBR, urlSegura, diasAte } from './util.js?v=240';
-import { ic } from './icons.js?v=240';
-import { confirmar, abrirGaveta, abrirModal } from './ui.js?v=240';
-import { ETAPAS, FORMATOS, REDES, atrasada, prazoAjuste } from './conteudo.js?v=240';
-import { idDrive, avisoLinkDrive, urlAbrir, urlBaixar, urlImagem, urlPlayer } from './drive.js?v=240';
-import { escolherDaPasta } from './drive-escolher.js?v=240';
-import { config } from './config.js?v=240';
+import { store } from './store.js?v=241';
+import { esc, toast, dataBR, urlSegura, diasAte } from './util.js?v=241';
+import { ic } from './icons.js?v=241';
+import { confirmar, abrirGaveta, abrirModal } from './ui.js?v=241';
+import { ETAPAS, FORMATOS, REDES, atrasada, prazoAjuste } from './conteudo.js?v=241';
+import { idDrive, avisoLinkDrive, urlAbrir, urlBaixar, urlImagem, urlPlayer } from './drive.js?v=241';
+import { escolherDaPasta } from './drive-escolher.js?v=241';
+import { config } from './config.js?v=241';
 
 // Ficha da tarefa de conteúdo. Pensada para o dia a dia de quem cria posts:
 //  - em cima, o caminho da tarefa (planejamento até publicado) com o próximo passo em destaque;
@@ -120,15 +120,15 @@ export function abrirTarefa(p = null, padrao = {}) {
     const botao = (acao, rot, extra = '') => `<button type="button" class="ft-slot-b" data-t="${acao}" ${extra}>${rot}</button>`;
     // Visualizar abre a tela cheia do próprio painel (vídeo e capa lado a lado nas miniaturas), sem ir para o Drive.
     const abrir = (chave, icone = 'play') => `<button type="button" class="ft-ib" data-t="ver-seq" data-k="${chave}" title="Visualizar em tela cheia" aria-label="Visualizar em tela cheia">${ic(icone)}</button>`;
-    const baixar = (id) => `<a class="ft-ib" href="${esc(urlBaixar(id))}" target="_blank" rel="noopener noreferrer" title="Baixar" aria-label="Baixar">${ic('download')}</a>`;
+    const baixar = (id, rot) => `<button type="button" class="ft-ib" data-t="baixar" data-id="${esc(id)}" data-rot="${rot}" title="Baixar" aria-label="Baixar ${rot}">${ic('download')}</button>`;
     const tirar = (acao, quem, extra = '') => `<button type="button" class="ft-ib ft-ib-x" data-t="${acao}" ${extra} title="Excluir da tarefa (o arquivo continua no Drive)" aria-label="Excluir ${quem} da tarefa">${ic('trash')}</button>`;
     const vazio = (slot, icone, rot) => `<div class="ft-slot vazio">${ic(icone)}<span class="ft-slot-c"><b>${rot}</b><span>Ainda não anexado</span></span></div>`;
     const cheio = (id, rot, sobre, acoes) => `<div class="ft-slot cheio"><div class="ft-slot-img"><img src="${esc(urlImagem(id, 240))}" data-id="${esc(id)}" alt="" loading="lazy">${sobre}</div><div class="ft-slot-c"><b>${rot}</b><div class="ft-slot-a">${acoes}</div></div></div>`;
     const slotVideo = video
-      ? cheio(video.id, 'Vídeo', `<span class="ft-slot-p">${ic('play')}</span>`, `${abrir('video')}${baixar(video.id)}${tirar('rm-midia', 'o vídeo', `data-i="${iv}"`)}`)
+      ? cheio(video.id, 'Vídeo', `<span class="ft-slot-p">${ic('play')}</span>`, `${abrir('video')}${baixar(video.id, 'o vídeo')}${tirar('rm-midia', 'o vídeo', `data-i="${iv}"`)}`)
       : vazio('video', 'play', 'Vídeo');
     const slotCapa = t.capa
-      ? cheio(t.capa, 'Capa', '', `${abrir('capa', 'image')}${baixar(t.capa)}${tirar('rm-capa', 'a capa')}`)
+      ? cheio(t.capa, 'Capa', '', `${abrir('capa', 'image')}${baixar(t.capa, 'a capa')}${tirar('rm-capa', 'a capa')}`)
       : vazio('capa', 'image', 'Capa');
     const miniArte = (m, k) => `<div class="ft-th" data-i="${m.i}"><img src="${esc(urlImagem(m.id, 320))}" data-id="${esc(m.id)}" alt="" loading="lazy"><span class="ft-th-t">${k + 1}</span><button type="button" class="ft-th-x" data-t="rm-midia" data-i="${m.i}" aria-label="Tirar a arte ${k + 1}">${ic('x')}</button><a class="ft-th-a" href="${esc(urlAbrir(m.id))}" target="_blank" rel="noopener noreferrer" aria-label="Abrir a arte ${k + 1} no Drive"></a></div>`;
     const slotArte = `<div class="ft-slot arte"><div class="ft-slot-ti"><b>${carrossel ? 'Slides do carrossel' : 'Arte'}</b>${imagens.length ? `<span class="ft-n">${imagens.length}</span>` : ''}</div>${imagens.length ? `<div class="ft-ths">${imagens.map(miniArte).join('')}</div>` : `<p class="ft-slot-d">${carrossel ? 'Um arquivo por slide, na ordem em que o cliente vai ver.' : 'A imagem do post.'}</p>`}</div>`;
@@ -144,6 +144,7 @@ export function abrirTarefa(p = null, padrao = {}) {
     const partes = carrossel ? sequencia : vertical ? `${slotVideo}${slotCapa}${imagens.length ? slotArte : ''}` : `${video ? slotVideo : ''}${slotArte}`;
     const caixaLinks = `<div class="ft-colar"><textarea data-colar rows="2" placeholder="Cole aqui o link do Drive: de um arquivo, de vários (um por linha) ou de uma pasta com os slides." aria-label="Links do Drive" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><button type="button" class="btn pri sm" data-t="add-links">Adicionar</button></div>`;
     return `${caixaLinks}<div class="ft-slots">${partes}</div>
+      <div class="ft-envio-st ft-baixar" data-baixar-st aria-live="polite"></div>
       <div data-acesso aria-live="polite"></div>
       <details class="ft-mais ft-outro"><summary>Outras formas de anexar</summary>
         ${[vertical || video ? ['video', 'Vídeo'] : null, vertical ? ['capa', 'Capa'] : null, !vertical || imagens.length ? ['arte', carrossel ? 'Slides' : 'Arte'] : null].filter(Boolean).map(([sl, nome]) => `<div class="ft-outra"><b>${nome}</b>${botao('slot', 'Escolher do Drive', `data-slot="${sl}"`)}</div>`).join('')}
@@ -435,6 +436,58 @@ export function abrirTarefa(p = null, padrao = {}) {
     m2.corpo.querySelector('[data-next]').addEventListener('click', () => ir(1));
     m2.corpo.querySelectorAll('[data-ponto]').forEach((p) => p.addEventListener('click', () => { k = Number(p.dataset.ponto); desenhar(); }));
     desenhar();
+  };
+
+  // Baixar pelo próprio painel. O endereço direto do Drive abre numa janela interna do app do celular e fica só "carregando",
+  // sem baixar. Aqui o painel busca o arquivo, mostra o andamento e, no celular, abre a folha de compartilhar do iPhone/Android
+  // ("Salvar vídeo", "Salvar imagem", direto na galeria). No computador, baixa na hora.
+  let salvarPronto = null;
+  const msgBaixar = (html) => { const el = q('[data-baixar-st]'); if (el) el.innerHTML = html; };
+  const nomeBaixado = (t, tipo, capa) => {
+    const slug = String(t.titulo || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'arquivo';
+    const ext = /quicktime/.test(tipo) ? 'mov' : (tipo.split('/')[1] || 'bin').replace('jpeg', 'jpg').replace(/[^a-z0-9]/g, '') || 'bin';
+    return `${/^\d{4}-\d{2}-\d{2}$/.test(t.publicar || '') ? t.publicar + '_' : ''}${slug}${capa ? '_capa' : ''}.${ext}`;
+  };
+  const baixarArquivo = async (arq, rot) => {
+    salvarPronto = null;
+    const capa = arq === atual().capa;
+    try {
+      msgBaixar(`Baixando ${rot}… 0%`);
+      // O Drive direto não deixa o painel ler o arquivo (bloqueio do navegador). Imagem: cópia original pelo endereço de imagens do Google;
+      // vídeo: pelo nosso Worker, o mesmo que toca o vídeo na aprovação.
+      const ehVideo = (atual().midias || []).some((m) => m.id === arq && m.tipo === 'video');
+      let r = await fetch(ehVideo ? `${String(config.midiaProxy || '').replace(/\/$/, '')}/?id=${encodeURIComponent(arq)}` : `https://lh3.googleusercontent.com/d/${encodeURIComponent(arq)}=s0`).catch(() => null);
+      // O Google às vezes recusa por excesso de pedidos (429): espera um pouco e tenta o outro endereço de imagens.
+      if (!ehVideo && (!r || !r.ok)) { await new Promise((ok) => setTimeout(ok, 1500)); r = await fetch(`https://drive.google.com/thumbnail?id=${encodeURIComponent(arq)}&sz=w4000`).catch(() => null); }
+      if (!r) throw new Error('Sem conexão.');
+      if (!r.ok || /text\/html/.test(r.headers.get('content-type') || '')) throw new Error('O Drive não entregou o arquivo.');
+      const total = Number(r.headers.get('content-length')) || 0;
+      const tipo = r.headers.get('content-type') || 'application/octet-stream';
+      const partes = []; let lido = 0;
+      const leitor = r.body.getReader();
+      for (;;) {
+        const { done, value } = await leitor.read();
+        if (done) break;
+        partes.push(value); lido += value.length;
+        msgBaixar(`Baixando ${rot}… ${total ? Math.round(lido / total * 100) + '%' : Math.round(lido / 1048576) + ' MB'}`);
+      }
+      const arquivo = new File(partes, nomeBaixado(atual(), tipo, capa), { type: tipo });
+      if (navigator.canShare?.({ files: [arquivo] })) {
+        salvarPronto = arquivo;
+        msgBaixar(`<div class="ft-envio-ped"><p><b>${rot.charAt(0).toUpperCase() + rot.slice(1)} está pront${rot.startsWith('a ') ? 'a' : 'o'}.</b> Toque para salvar no celular.</p><button type="button" class="btn pri sm" data-t="salvar-celular">${ic('download')}Salvar no celular</button></div>`);
+      } else {
+        const a = document.createElement('a'); a.href = URL.createObjectURL(arquivo); a.download = arquivo.name; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+        msgBaixar(''); toast('Download iniciado');
+      }
+    } catch (e) {
+      msgBaixar(`<div class="ft-envio-ped"><p>Não consegui baixar aqui.</p><a class="btn sec sm" href="${esc(urlBaixar(arq))}" target="_blank" rel="noopener noreferrer">Tentar pelo Drive</a></div>`);
+    }
+  };
+  const salvarNoCelular = async () => {
+    if (!salvarPronto) return;
+    try { await navigator.share({ files: [salvarPronto] }); msgBaixar(''); salvarPronto = null; }
+    catch (e) { if (e?.name !== 'AbortError') toast('Não consegui abrir o salvar do celular. Toque de novo.', true); }
   };
 
   // Sem login do Google: o painel só confere de novo (depois de a pessoa abrir o arquivo no Drive).
@@ -744,6 +797,8 @@ Qualquer dúvida, é só chamar!`;
     if (a === 'abrir-anexo') return abrirAnexo(b.dataset.id);
     if (a === 'rm-anexo') return removerAnexo(b.dataset.id);
     if (a === 'reverificar') return reverificar();
+    if (a === 'baixar') return baixarArquivo(b.dataset.id, b.dataset.rot || 'o arquivo');
+    if (a === 'salvar-celular') return salvarNoCelular();
     if (a === 'ver-seq') { const kk = b.dataset.k || '0'; return abrirSequencia(kk === 'video' || kk === 'capa' ? kk : Number(kk)); }
     if (a === 'mover-slide') return moverSlide(Number(b.dataset.i), Number(b.dataset.d));
     if (a === 'rm-midia') {
