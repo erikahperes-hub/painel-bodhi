@@ -1,16 +1,16 @@
-import { store } from '../store.js?v=241';
-import { esc, toast, dataBR, urlSegura, hojeISO, mesNome, norm, slug } from '../util.js?v=241';
-import { ic, flor } from '../icons.js?v=241';
-import { formulario, confirmar, abrirModal } from '../ui.js?v=241';
-import { ETAPAS, FORMATOS, REDES, formatoDe, redeDe, etapaDe, atrasada, pecas, pecasArquivadas, diasEsperando, textoEspera, prazoAjuste } from '../conteudo.js?v=241';
-import { idDrive, urlAbrir, urlImagem } from '../drive.js?v=241';
-import { feedPerfil } from '../feed-perfil.js?v=241';
-import { igApi } from '../instagram-api.js?v=241';
-import { lerPasta } from '../drive-pasta.js?v=241';
-import { lerTabela } from '../planejamento.js?v=241';
-import { config } from '../config.js?v=241';
-import { histCartao, histMontar, importarHistorico } from '../historico.js?v=241';
-import { abrirTarefa } from '../tarefa.js?v=241';
+import { store } from '../store.js?v=242';
+import { esc, toast, dataBR, urlSegura, hojeISO, mesNome, norm, slug } from '../util.js?v=242';
+import { ic, flor } from '../icons.js?v=242';
+import { formulario, confirmar, abrirModal } from '../ui.js?v=242';
+import { ETAPAS, FORMATOS, REDES, formatoDe, redeDe, etapaDe, atrasada, pecas, pecasArquivadas, diasEsperando, textoEspera, prazoAjuste } from '../conteudo.js?v=242';
+import { idDrive, urlAbrir, urlImagem } from '../drive.js?v=242';
+import { feedPerfil } from '../feed-perfil.js?v=242';
+import { igApi } from '../instagram-api.js?v=242';
+import { lerPasta } from '../drive-pasta.js?v=242';
+import { lerTabela } from '../planejamento.js?v=242';
+import { config } from '../config.js?v=242';
+import { histCartao, histMontar, importarHistorico } from '../historico.js?v=242';
+import { abrirTarefa } from '../tarefa.js?v=242';
 
 const RESPONSAVEIS = ['Érika', 'Milena'];
 // Aprovação do planejamento (ideia e roteiro) pelo cliente, antes de a tarefa ser produzida.
@@ -646,7 +646,7 @@ function ligarArrastar(el) {
         if (p.etapa === etapa) return;
         // Ao mandar para Ajustes, abre a tarefa para já anotar o que o cliente pediu.
         if (etapa === 'ajustes') { abrirPeca(p, { etapa: 'ajustes' }); return; }
-        await store.salvar('conteudo', { ...p, etapa, ...(etapa === 'publicado' && !p.concluida ? { concluida: true, concluidaEm: new Date().toISOString() } : {}) });
+        await store.salvar('conteudo', { ...p, etapa, ...concluirPorEtapa(p, etapa) });
         toast(`Movida para ${etapaDe({ etapa }).nome}`);
       } else {
         const dia = alvo.dataset.dia;
@@ -657,6 +657,13 @@ function ligarArrastar(el) {
     } catch (err) { toast(err?.message || 'Não foi possível mover.', true); }
   });
 }
+
+// Concluída e Publicado andam juntas: indo para Publicado a tarefa conclui; saindo de Publicado, reabre.
+const concluirPorEtapa = (p, etapa) => {
+  if (etapa === 'publicado' && !p.concluida) return { concluida: true, concluidaEm: new Date().toISOString() };
+  if (etapa !== 'publicado' && p.etapa === 'publicado' && p.concluida) return { concluida: false, concluidaEm: '' };
+  return {};
+};
 
 // Botão de concluir, como no Asana: um círculo que vira verde com o visto. No calendário o bloco já é um <button>,
 // e botão dentro de botão não vale em HTML, então lá o círculo é um <span> com papel de caixa de seleção.
@@ -1042,16 +1049,18 @@ export default {
       if (!p) return;
       // Ao pedir ajuste, abre a ficha para já anotar o que o cliente pediu.
       if (el.dataset.para === 'ajustes') { abrirPeca(p, { etapa: 'ajustes' }); return; }
-      await store.salvar('conteudo', { ...p, etapa: el.dataset.para, ...(el.dataset.para === 'publicado' && !p.concluida ? { concluida: true, concluidaEm: new Date().toISOString() } : {}) });
+      await store.salvar('conteudo', { ...p, etapa: el.dataset.para, ...concluirPorEtapa(p, el.dataset.para) });
       toast(`Movida para ${etapaDe({ etapa: el.dataset.para }).nome}`);
     },
-    // Concluir ou reabrir a tarefa, como no Asana. Não muda a etapa da tarefa.
+    // Concluir ou reabrir a tarefa, como no Asana. Concluir leva para Publicado; reabrir devolve para Aprovado.
     'concluir-peca': async (el) => {
       const p = store.obter('conteudo', el.dataset.id);
       if (!p) return;
       const feita = !p.concluida;
-      await store.salvar('conteudo', { ...p, concluida: feita, concluidaEm: feita ? new Date().toISOString() : '' });
-      toast(feita ? 'Marcada como concluída' : 'Voltou para em aberto');
+      // Concluir quer dizer que foi publicado: a etapa vai para Publicado. Reabrir devolve para Aprovado.
+      const etapa = feita ? 'publicado' : (p.etapa === 'publicado' ? 'aprovado' : p.etapa);
+      await store.salvar('conteudo', { ...p, etapa, concluida: feita, concluidaEm: feita ? new Date().toISOString() : '' });
+      toast(feita ? 'Marcada como concluída e publicada' : 'Voltou para em aberto');
     },
   },
 };

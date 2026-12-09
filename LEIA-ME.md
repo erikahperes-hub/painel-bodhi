@@ -335,3 +335,5 @@ Página pública da Bôdhi Marketing para a bio do Instagram, sem Linktree: perf
 - **Mudar textos, links, perguntas ou indicações:** arquivo `js/links-dados.js` (cada pergunta soma pontos para uma indicação; ganha a de mais pontos). O número de WhatsApp vai em `whatsapp` (vazio = botões de WhatsApp escondidos).
 - **Contatos e cliques:** só gravam depois de rodar `supabase/linkbio.sql` no SQL Editor. Os contatos entram como `lead` (origem "Link na bio") e os cliques na tabela `linkbio_cliques`. A página só grava, nunca lê.
 - **Teste local:** `http://localhost:5173/links.html` não grava nada no banco (mostra no console). Para testar gravando de verdade, use `links.html?gravar`.
+
+**Concluída = Publicado (09/12/2026):** marcar a tarefa como concluída (o círculo no calendário, no quadro e na tarefa) agora leva a etapa para **Publicado**; reabrir devolve para **Aprovado**. E o contrário: mover para Publicado conclui, e tirar de Publicado reabre. Código: `concluirPorEtapa` em `js/views/conteudo.js` e `trocarEtapa`/`concluir` em `js/tarefa.js`. Tarefas antigas já concluídas fora de Publicado não foram alteradas; mudam quando forem reabertas ou movidas.

@@ -1,11 +1,11 @@
-import { store } from './store.js?v=241';
-import { esc, toast, dataBR, urlSegura, diasAte } from './util.js?v=241';
-import { ic } from './icons.js?v=241';
-import { confirmar, abrirGaveta, abrirModal } from './ui.js?v=241';
-import { ETAPAS, FORMATOS, REDES, atrasada, prazoAjuste } from './conteudo.js?v=241';
-import { idDrive, avisoLinkDrive, urlAbrir, urlBaixar, urlImagem, urlPlayer } from './drive.js?v=241';
-import { escolherDaPasta } from './drive-escolher.js?v=241';
-import { config } from './config.js?v=241';
+import { store } from './store.js?v=242';
+import { esc, toast, dataBR, urlSegura, diasAte } from './util.js?v=242';
+import { ic } from './icons.js?v=242';
+import { confirmar, abrirGaveta, abrirModal } from './ui.js?v=242';
+import { ETAPAS, FORMATOS, REDES, atrasada, prazoAjuste } from './conteudo.js?v=242';
+import { idDrive, avisoLinkDrive, urlAbrir, urlBaixar, urlImagem, urlPlayer } from './drive.js?v=242';
+import { escolherDaPasta } from './drive-escolher.js?v=242';
+import { config } from './config.js?v=242';
 
 // Ficha da tarefa de conteúdo. Pensada para o dia a dia de quem cria posts:
 //  - em cima, o caminho da tarefa (planejamento até publicado) com o próximo passo em destaque;
@@ -499,6 +499,8 @@ export function abrirTarefa(p = null, padrao = {}) {
     if (!para || para === t.etapa) return;
     const patch = { etapa: para };
     if (para === 'publicado' && !t.concluida) { patch.concluida = true; patch.concluidaEm = new Date().toISOString(); }
+    // Concluída e Publicado andam juntas: saindo de Publicado, a tarefa volta para em aberto.
+    if (t.etapa === 'publicado' && para !== 'publicado' && t.concluida) { patch.concluida = false; patch.concluidaEm = ''; }
     await mudar(patch, `mudou a etapa para ${nomeEtapa(para)}`);
     pintarTopo(); pintarConversa();
     // O quadro "O cliente pediu ajuste" some quando o cliente reaprova ou a peça é aprovada/publicada (o pedido fica no Histórico).
@@ -768,7 +770,11 @@ Qualquer dúvida, é só chamar!`;
     if (a === 'classe') { classeAberta = !classeAberta; pintarTopo(); return; }
     if (a === 'concluir') {
       const feita = !atual().concluida;
-      await mudar({ concluida: feita, concluidaEm: feita ? new Date().toISOString() : '' }, feita ? 'marcou como concluída' : 'voltou a tarefa para em aberto');
+      // Concluir quer dizer que foi publicado: a etapa vai para Publicado. Reabrir devolve para Aprovado.
+      const patch = { concluida: feita, concluidaEm: feita ? new Date().toISOString() : '' };
+      if (feita && atual().etapa !== 'publicado') patch.etapa = 'publicado';
+      if (!feita && atual().etapa === 'publicado') patch.etapa = 'aprovado';
+      await mudar(patch, feita ? 'marcou como concluída (publicada)' : 'voltou a tarefa para em aberto');
       pintarTopo(); pintarConversa();
       return;
     }
