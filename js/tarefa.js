@@ -1,12 +1,11 @@
-import { store } from './store.js?v=239';
-import { esc, toast, dataBR, urlSegura, diasAte } from './util.js?v=239';
-import { ic } from './icons.js?v=239';
-import { confirmar, abrirGaveta, abrirModal } from './ui.js?v=239';
-import { ETAPAS, FORMATOS, REDES, atrasada, prazoAjuste } from './conteudo.js?v=239';
-import { idDrive, avisoLinkDrive, urlAbrir, urlBaixar, urlImagem, urlPlayer } from './drive.js?v=239';
-import { escolherDaPasta } from './drive-escolher.js?v=239';
-import { prepararGoogle, tokenValido, entrarGoogle, pastaDestino, enviarArquivo, nomeDoArquivo, compartilharPublico } from './drive-envio.js?v=239';
-import { config } from './config.js?v=239';
+import { store } from './store.js?v=240';
+import { esc, toast, dataBR, urlSegura, diasAte } from './util.js?v=240';
+import { ic } from './icons.js?v=240';
+import { confirmar, abrirGaveta, abrirModal } from './ui.js?v=240';
+import { ETAPAS, FORMATOS, REDES, atrasada, prazoAjuste } from './conteudo.js?v=240';
+import { idDrive, avisoLinkDrive, urlAbrir, urlBaixar, urlImagem, urlPlayer } from './drive.js?v=240';
+import { escolherDaPasta } from './drive-escolher.js?v=240';
+import { config } from './config.js?v=240';
 
 // Ficha da tarefa de conteúdo. Pensada para o dia a dia de quem cria posts:
 //  - em cima, o caminho da tarefa (planejamento até publicado) com o próximo passo em destaque;
@@ -145,11 +144,9 @@ export function abrirTarefa(p = null, padrao = {}) {
     const partes = carrossel ? sequencia : vertical ? `${slotVideo}${slotCapa}${imagens.length ? slotArte : ''}` : `${video ? slotVideo : ''}${slotArte}`;
     const caixaLinks = `<div class="ft-colar"><textarea data-colar rows="2" placeholder="Cole aqui o link do Drive: de um arquivo, de vários (um por linha) ou de uma pasta com os slides." aria-label="Links do Drive" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><button type="button" class="btn pri sm" data-t="add-links">Adicionar</button></div>`;
     return `${caixaLinks}<div class="ft-slots">${partes}</div>
-      <div class="ft-envio-st" data-envio-st aria-live="polite"></div>
       <div data-acesso aria-live="polite"></div>
-      <input type="file" data-envio-slot hidden>
       <details class="ft-mais ft-outro"><summary>Outras formas de anexar</summary>
-        ${[vertical || video ? ['video', 'Vídeo'] : null, vertical ? ['capa', 'Capa'] : null, !vertical || imagens.length ? ['arte', carrossel ? 'Slides' : 'Arte'] : null].filter(Boolean).map(([sl, nome]) => `<div class="ft-outra"><b>${nome}</b>${botao('enviar-slot', 'Enviar arquivo', `data-slot="${sl}"`)}${botao('slot', 'Escolher do Drive', `data-slot="${sl}"`)}</div>`).join('')}
+        ${[vertical || video ? ['video', 'Vídeo'] : null, vertical ? ['capa', 'Capa'] : null, !vertical || imagens.length ? ['arte', carrossel ? 'Slides' : 'Arte'] : null].filter(Boolean).map(([sl, nome]) => `<div class="ft-outra"><b>${nome}</b>${botao('slot', 'Escolher do Drive', `data-slot="${sl}"`)}</div>`).join('')}
       </details>`;
   };
 
@@ -376,7 +373,7 @@ export function abrirTarefa(p = null, padrao = {}) {
     if (!caixa) return;
     privados = ruins;
     caixa.innerHTML = ruins.length
-      ? `<div class="ft-acesso"><p><b>${ruins.length > 1 ? `${ruins.length} arquivos estão privados` : 'Um arquivo está privado'} no Drive.</b> O cliente e a prévia do painel não conseguem abrir. Acontece quando o arquivo fica fora da pasta Aprovação.</p><button type="button" class="btn pri sm" data-t="liberar">${ic('link')}Deixar visível por link</button></div>`
+      ? `<div class="ft-acesso"><p><b>${ruins.length > 1 ? `${ruins.length} arquivos estão privados` : 'Um arquivo está privado'} no Drive.</b> O cliente e a prévia do painel não conseguem abrir. Para resolver, sem login aqui: guarde o arquivo na pasta <b>Editados</b> do cliente (ela abre por link) ou, no Drive, toque nos três pontinhos do arquivo, em <b>Compartilhar</b>, e deixe o acesso geral como <b>Qualquer pessoa com o link</b>. Depois toque em Conferir de novo.</p><div class="ft-acesso-b"><a class="btn sec sm" href="${esc(urlAbrir(ruins[0]))}" target="_blank" rel="noopener noreferrer">${ic('link')}Abrir no Drive</a><button type="button" class="btn pri sm" data-t="reverificar">Conferir de novo</button></div></div>`
       : '';
   }
   // Carrossel: mudar a ordem dos slides (só entre imagens; o vídeo fica à parte).
@@ -440,18 +437,8 @@ export function abrirTarefa(p = null, padrao = {}) {
     desenhar();
   };
 
-  const liberarArquivos = async () => {
-    const lista = privados.slice();
-    if (!lista.length) return;
-    if (!tokenValido()) {
-      try { await entrarGoogle(); } catch (e) { toast(e.message || 'Não consegui entrar no Google.', true); return; }
-    }
-    try {
-      for (const arq of lista) { await compartilharPublico(arq); acessoCache.delete(arq); }
-      toast(lista.length > 1 ? 'Arquivos liberados. Já abrem para o cliente.' : 'Arquivo liberado. Já abre para o cliente.');
-    } catch (e) { toast(e.message || 'Não consegui liberar o arquivo.', true); }
-    pintarArquivos();
-  };
+  // Sem login do Google: o painel só confere de novo (depois de a pessoa abrir o arquivo no Drive).
+  const reverificar = () => { acessoCache.clear(); verificarAcesso(); toast('Conferindo os arquivos…'); };
   const recarregarEsquerda = async () => { descarregar(); await fila; q('[data-esq]').innerHTML = esquerda(atual()); q('[data-esq]').querySelectorAll('textarea').forEach(crescer); };
 
   const trocarEtapa = async (para) => {
@@ -546,50 +533,6 @@ export function abrirTarefa(p = null, padrao = {}) {
     await mudar({ anexos: (atual().anexos || []).filter((x) => x.id !== aid) }, `removeu o anexo ${a.nome}`);
     pintarAnexos(); pintarConversa();
     toast('Anexo removido');
-  };
-
-  const statusEnvio = (txt, html = false) => { const s = q('[data-envio-st]'); if (!s) return; if (html) s.innerHTML = txt; else s.textContent = txt; };
-  // Escolher o arquivo vem primeiro (o toque abre a galeria direto); o login do Google só é pedido depois, se precisar.
-  let pendente = null;
-  const escolherNoCelular = (slot) => {
-    const inp = q('[data-envio-slot]');
-    if (!inp) return;
-    inp.dataset.slot = slot;
-    inp.accept = slot === 'video' ? 'video/*' : 'image/*';
-    inp.multiple = slot === 'arte';
-    inp.click();
-  };
-  const receberEnvio = (lista, slot) => {
-    const f = slot === 'video' ? lista.filter((x) => x.type.startsWith('video') || /\.(mov|mp4|m4v)$/i.test(x.name)) : lista.filter((x) => x.type.startsWith('image'));
-    if (!f.length) { toast(slot === 'video' ? 'Escolha um arquivo de vídeo.' : 'Escolha uma imagem.', true); return; }
-    const arq = slot === 'capa' ? [f[0]] : f;
-    if (tokenValido()) { enviarDoComputador(arq, slot === 'capa'); return; }
-    pendente = { arq, capa: slot === 'capa' };
-    statusEnvio(`<div class="ft-envio-ped"><p><b>${arq.length > 1 ? arq.length + ' arquivos prontos' : esc(arq[0].name) + ' pronto'} para enviar.</b> Falta entrar no Google. Vai aparecer o aviso <i>“O Google não verificou este app”</i>: toque em <b>Continuar</b> e depois em <b>Permitir</b>. É o nosso painel.</p><button type="button" class="btn pri sm" data-t="enviar-pendente">${ic('upload')}Entrar no Google e enviar</button></div>`, true);
-  };
-  const enviarPendente = async () => {
-    if (!pendente) return;
-    try { await entrarGoogle(); } catch (e) { toast(e.message || 'Não consegui entrar no Google.', true); return; }
-    const p = pendente; pendente = null;
-    enviarDoComputador(p.arq, p.capa);
-  };
-  const enviarDoComputador = async (lista, comoCapa) => {
-    const t0 = atual();
-    const cli = store.obter('cliente', t0.clienteId);
-    if (!cli) { toast('Escolha o cliente da tarefa antes de enviar arquivos.', true); return; }
-    try {
-      statusEnvio('Preparando a pasta no Drive…');
-      const pasta = await pastaDestino(cli.nome, (/^\d{4}-\d{2}/.test(t0.publicar || '') ? t0.publicar : new Date().toISOString()).slice(0, 7));
-      for (const f of lista) {
-        const n = (atual().midias || []).length + 1;
-        const nome = nomeDoArquivo(atual(), f, n, comoCapa);
-        const r = await enviarArquivo(f, { nome, pasta, aoProgredir: (p) => statusEnvio(`Enviando ${f.name}… ${Math.round(p * 100)}%`) });
-        if (comoCapa) { await mudar({ capa: r.id }); const c = q('#ft_capa'); if (c) c.value = urlAbrir(r.id); pintarArquivos(); }
-        else { await mudar({ midias: [...(atual().midias || []), { tipo: f.type.startsWith('video') ? 'video' : 'imagem', id: r.id }] }); pintarArquivos(); }
-      }
-      statusEnvio('');
-      toast(lista.length > 1 ? 'Arquivos enviados para o Drive' : 'Arquivo enviado para o Drive');
-    } catch (e) { statusEnvio(''); toast(e.message || 'Não consegui enviar o arquivo.', true); }
   };
 
   // Escolher da pasta do Drive: vídeo, capa ou arte (slides). O arquivo só precisa estar salvo na pasta do cliente.
@@ -800,9 +743,7 @@ Qualquer dúvida, é só chamar!`;
     if (a === 'anexar') return q('[data-anexo-in]')?.click();
     if (a === 'abrir-anexo') return abrirAnexo(b.dataset.id);
     if (a === 'rm-anexo') return removerAnexo(b.dataset.id);
-    if (a === 'enviar-slot') return escolherNoCelular(b.dataset.slot);
-    if (a === 'enviar-pendente') return enviarPendente();
-    if (a === 'liberar') return liberarArquivos();
+    if (a === 'reverificar') return reverificar();
     if (a === 'ver-seq') { const kk = b.dataset.k || '0'; return abrirSequencia(kk === 'video' || kk === 'capa' ? kk : Number(kk)); }
     if (a === 'mover-slide') return moverSlide(Number(b.dataset.i), Number(b.dataset.d));
     if (a === 'rm-midia') {
@@ -847,7 +788,6 @@ Qualquer dúvida, é só chamar!`;
     }
   };
 
-  prepararGoogle();
   g = abrirGaveta({
     titulo: p ? 'Tarefa de conteúdo' : 'Nova tarefa de conteúdo',
     corpo: montar(),
@@ -877,13 +817,6 @@ Qualquer dúvida, é só chamar!`;
       const lista = [...(el.files || [])];
       el.value = '';
       if (lista.length) enviarAnexos(lista);
-      return;
-    }
-    if (el.matches('[data-envio-slot]')) {
-      const lista = [...(el.files || [])];
-      const slot = el.dataset.slot;
-      el.value = '';
-      if (lista.length) receberEnvio(lista, slot);
       return;
     }
     const campo = el.dataset.campo;

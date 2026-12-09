@@ -13,8 +13,6 @@ export const config = {
   driveKey: 'AIzaSyBMslqhcuZ6o8O8IZY9W5VQ6rRRjfGVTro',
   // Caixa "Anexos" da tarefa (Supabase Storage, bucket "anexos"; supabase/anexos.sql rodado em 08/12/2026).
   anexosAtivos: true,
-  // "Enviar do computador" (js/drive-envio.js): ID do cliente OAuth "Painel Bôdhi (anexos)" no mesmo projeto do Google Cloud (público por desenho,
-  // só vale em painel.bodhi.marketing) e código da pasta Aprovação no Drive (pública por desenho).
-  googleClientId: '655896643773-nahd3vna03vd4530dpv2r7b40vgarqsh.apps.googleusercontent.com',
+  // Código da pasta Aprovação no Drive (pública por desenho). Não há mais login do Google no painel.
   driveAprovacao: '16cdti1VEzkvn1fisGq8X5qkQaozL9BIm',
 };

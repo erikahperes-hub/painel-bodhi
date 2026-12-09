@@ -1,10 +1,10 @@
-import { config } from './config.js?v=239';
-import { logo } from './logo.js?v=239';
-import { esc, brl, dataBR } from './util.js?v=239';
-import { flor, ic } from './icons.js?v=239';
-import { verOrcamento, responderOrcamento, contratoDoOrcamento, valorDoOrcamento, cpfFmt } from './orcamento.js?v=239';
-import { montarContrato, CSS_CONTRATO, dataHoraBR } from './docs/contratoTexto.js?v=239';
-import { ligarPad } from './assinatura-pad.js?v=239';
+import { config } from './config.js?v=240';
+import { logo } from './logo.js?v=240';
+import { esc, brl, dataBR } from './util.js?v=240';
+import { flor, ic } from './icons.js?v=240';
+import { verOrcamento, responderOrcamento, contratoDoOrcamento, valorDoOrcamento, cpfFmt } from './orcamento.js?v=240';
+import { montarContrato, CSS_CONTRATO, dataHoraBR } from './docs/contratoTexto.js?v=240';
+import { ligarPad } from './assinatura-pad.js?v=240';
 
 // Página pública da proposta: o cliente vê a proposta, aceita, preenche os dados e assina o contrato com o dedo.
 // Não tem login: o código do link (depois do #) identifica a proposta. O banco só entrega a cópia congelada que a

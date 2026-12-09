@@ -2,11 +2,11 @@
 // para a pessoa clicar no vídeo, na capa ou na arte da tarefa. Não pede login do Google e não tem limite de tamanho:
 // o arquivo só precisa estar salvo na pasta (no PC, a pasta do Drive sincronizada). Lê as pastas compartilhadas como
 // "qualquer pessoa com o link" pela chave pública do Drive (a mesma de js/config.js).
-import { config } from './config.js?v=239';
-import { esc } from './util.js?v=239';
-import { ic } from './icons.js?v=239';
-import { abrirModal } from './ui.js?v=239';
-import { urlImagem } from './drive.js?v=239';
+import { config } from './config.js?v=240';
+import { esc } from './util.js?v=240';
+import { ic } from './icons.js?v=240';
+import { abrirModal } from './ui.js?v=240';
+import { urlImagem } from './drive.js?v=240';
 
 const API = 'https://www.googleapis.com/drive/v3';
 const PASTA = 'application/vnd.google-apps.folder';
