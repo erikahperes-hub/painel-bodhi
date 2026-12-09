@@ -1,13 +1,13 @@
-import { store } from '../store.js?v=242';
-import { metricas, faixaProposta } from '../calc.js?v=242';
-import { brl, esc, toast, urlSegura, dataBR, hojeISO, parseData } from '../util.js?v=242';
-import { ic, flor } from '../icons.js?v=242';
-import { formulario, confirmar, abrirModal } from '../ui.js?v=242';
-import { gerarProposta } from '../docs/proposta.js?v=242';
-import { criarOrcamento, desativarOrcamento, assinarPelaBodhi } from '../orcamento.js?v=242';
-import { modeloAtual, verContratoAssinado } from '../docs/contrato.js?v=242';
-import { dataHoraBR } from '../docs/contratoTexto.js?v=242';
-import { ligarPad } from '../assinatura-pad.js?v=242';
+import { store } from '../store.js?v=243';
+import { metricas, faixaProposta } from '../calc.js?v=243';
+import { brl, esc, toast, urlSegura, dataBR, hojeISO, parseData } from '../util.js?v=243';
+import { ic, flor } from '../icons.js?v=243';
+import { formulario, confirmar, abrirModal } from '../ui.js?v=243';
+import { gerarProposta } from '../docs/proposta.js?v=243';
+import { criarOrcamento, desativarOrcamento, assinarPelaBodhi } from '../orcamento.js?v=243';
+import { modeloAtual, verContratoAssinado } from '../docs/contrato.js?v=243';
+import { dataHoraBR } from '../docs/contratoTexto.js?v=243';
+import { ligarPad } from '../assinatura-pad.js?v=243';
 
 const STATUS = {
   rascunho: ['mute', 'Rascunho'],

@@ -1,10 +1,10 @@
-import { store } from '../store.js?v=242';
-import { esc, toast, norm, hojeISO } from '../util.js?v=242';
-import { ic, flor } from '../icons.js?v=242';
-import { formulario, confirmar, abrirModal } from '../ui.js?v=242';
-import { FORMATOS, pecas } from '../conteudo.js?v=242';
-import { igApi } from '../instagram-api.js?v=242';
-import { corpoRelatorio, painelMetricas, frasesResumo, ligarIndice, ymAnterior, ymMais, nomeMes } from '../relatorio-html.js?v=242';
+import { store } from '../store.js?v=243';
+import { esc, toast, norm, hojeISO } from '../util.js?v=243';
+import { ic, flor } from '../icons.js?v=243';
+import { formulario, confirmar, abrirModal } from '../ui.js?v=243';
+import { FORMATOS, pecas } from '../conteudo.js?v=243';
+import { igApi } from '../instagram-api.js?v=243';
+import { corpoRelatorio, painelMetricas, frasesResumo, ligarIndice, ymAnterior, ymMais, nomeMes } from '../relatorio-html.js?v=243';
 
 // Métricas do cliente nas redes sociais (no menu: Métricas) e o relatório mensal. Começa pelo Instagram.
 // Três abas: Métricas (indicadores do mês), Relatório mensal (o relatório completo, para enviar ao cliente) e Contas (conectar e atualizar o Instagram).

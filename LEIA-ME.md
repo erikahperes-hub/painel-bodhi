@@ -337,3 +337,5 @@ Página pública da Bôdhi Marketing para a bio do Instagram, sem Linktree: perf
 - **Teste local:** `http://localhost:5173/links.html` não grava nada no banco (mostra no console). Para testar gravando de verdade, use `links.html?gravar`.
 
 **Concluída = Publicado (09/12/2026):** marcar a tarefa como concluída (o círculo no calendário, no quadro e na tarefa) agora leva a etapa para **Publicado**; reabrir devolve para **Aprovado**. E o contrário: mover para Publicado conclui, e tirar de Publicado reabre. Código: `concluirPorEtapa` em `js/views/conteudo.js` e `trocarEtapa`/`concluir` em `js/tarefa.js`. Tarefas antigas já concluídas fora de Publicado não foram alteradas; mudam quando forem reabertas ou movidas.
+
+**Legenda do calendário (09/12/2026):** tirada a palavra "Bolinha" antes das cores das etapas; ficam só as bolinhas com o nome da etapa.

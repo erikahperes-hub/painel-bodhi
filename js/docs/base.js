@@ -1,6 +1,6 @@
-import { abrirModal } from '../ui.js?v=242';
-import { esc } from '../util.js?v=242';
-import { ic } from '../icons.js?v=242';
+import { abrirModal } from '../ui.js?v=243';
+import { esc } from '../util.js?v=243';
+import { ic } from '../icons.js?v=243';
 
 export const CSS_BASE = `
 @font-face{font-family:'Roca Two';src:url(assets/fonts/RocaTwo-Bold.ttf) format('truetype');font-weight:700}

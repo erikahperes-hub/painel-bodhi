@@ -1,16 +1,16 @@
-import { store } from '../store.js?v=242';
-import { esc, toast, dataBR, urlSegura, hojeISO, mesNome, norm, slug } from '../util.js?v=242';
-import { ic, flor } from '../icons.js?v=242';
-import { formulario, confirmar, abrirModal } from '../ui.js?v=242';
-import { ETAPAS, FORMATOS, REDES, formatoDe, redeDe, etapaDe, atrasada, pecas, pecasArquivadas, diasEsperando, textoEspera, prazoAjuste } from '../conteudo.js?v=242';
-import { idDrive, urlAbrir, urlImagem } from '../drive.js?v=242';
-import { feedPerfil } from '../feed-perfil.js?v=242';
-import { igApi } from '../instagram-api.js?v=242';
-import { lerPasta } from '../drive-pasta.js?v=242';
-import { lerTabela } from '../planejamento.js?v=242';
-import { config } from '../config.js?v=242';
-import { histCartao, histMontar, importarHistorico } from '../historico.js?v=242';
-import { abrirTarefa } from '../tarefa.js?v=242';
+import { store } from '../store.js?v=243';
+import { esc, toast, dataBR, urlSegura, hojeISO, mesNome, norm, slug } from '../util.js?v=243';
+import { ic, flor } from '../icons.js?v=243';
+import { formulario, confirmar, abrirModal } from '../ui.js?v=243';
+import { ETAPAS, FORMATOS, REDES, formatoDe, redeDe, etapaDe, atrasada, pecas, pecasArquivadas, diasEsperando, textoEspera, prazoAjuste } from '../conteudo.js?v=243';
+import { idDrive, urlAbrir, urlImagem } from '../drive.js?v=243';
+import { feedPerfil } from '../feed-perfil.js?v=243';
+import { igApi } from '../instagram-api.js?v=243';
+import { lerPasta } from '../drive-pasta.js?v=243';
+import { lerTabela } from '../planejamento.js?v=243';
+import { config } from '../config.js?v=243';
+import { histCartao, histMontar, importarHistorico } from '../historico.js?v=243';
+import { abrirTarefa } from '../tarefa.js?v=243';
 
 const RESPONSAVEIS = ['Érika', 'Milena'];
 // Aprovação do planejamento (ideia e roteiro) pelo cliente, antes de a tarefa ser produzida.
@@ -757,7 +757,7 @@ function calendario({ filtro, lista, chipsClientes }) {
     ${seletorMes(ym)}
     <div class="cal-tipos" role="group" aria-label="Filtrar o calendário por tipo"><span class="lbl">Tipo</span>${Object.entries(FORMATOS).map(([id, f]) => `<button type="button" class="chip fm-${id} funil-btn tipo-btn${filtroTipo === id ? ' on' : ''}" data-act="filtro-tipo" data-tipo="${id}" aria-pressed="${filtroTipo === id}" title="${filtroTipo === id ? 'Clique de novo para mostrar todos os tipos' : `Mostrar só ${esc(f.nome)}`}">${ic(f.icone)}${esc(f.nome)} ${listaMes.filter((p) => (FORMATOS[p.formato] ? p.formato : 'feed') === id).length}</button>`).join('')}</div>
     <div class="calbox"><div class="calgrid">${DIAS_SEMANA.map((d) => `<div class="dow">${d}</div>`).join('')}${celulas}</div></div>
-    <div class="cal-leg" aria-label="O que significa a bolinha de cada tarefa"><span class="lbl">Bolinha</span>${ETAPAS.map((e) => `<span><i class="cal-dot cor-${e.cor}"></i>${esc(e.nome)}</span>`).join('')}<span><i style="background:transparent;box-shadow:0 0 0 1.5px var(--coral)"></i>Atrasada</span></div>
+    <div class="cal-leg" aria-label="O que significa a bolinha de cada tarefa">${ETAPAS.map((e) => `<span><i class="cal-dot cor-${e.cor}"></i>${esc(e.nome)}</span>`).join('')}<span><i style="background:transparent;box-shadow:0 0 0 1.5px var(--coral)"></i>Atrasada</span></div>
     ${listaFunil(listaMes, !filtro)}
     ${semData.length ? `<div class="semdata"><h3>Sem data de publicação</h3><p class="lbl">Abra a tarefa e escolha a data para ela aparecer no calendário.</p><div class="semdata-l">${semData.map((p) => blocoPeca(p, !filtro)).join('')}</div></div>` : ''}
   </div>`;
