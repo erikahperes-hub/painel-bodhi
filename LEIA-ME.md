@@ -339,3 +339,5 @@ Página pública da Bôdhi Marketing para a bio do Instagram, sem Linktree: perf
 **Concluída = Publicado (09/12/2026):** marcar a tarefa como concluída (o círculo no calendário, no quadro e na tarefa) agora leva a etapa para **Publicado**; reabrir devolve para **Aprovado**. E o contrário: mover para Publicado conclui, e tirar de Publicado reabre. Código: `concluirPorEtapa` em `js/views/conteudo.js` e `trocarEtapa`/`concluir` em `js/tarefa.js`. Tarefas antigas já concluídas fora de Publicado não foram alteradas; mudam quando forem reabertas ou movidas.
 
 **Legenda do calendário (09/12/2026):** tirada a palavra "Bolinha" antes das cores das etapas; ficam só as bolinhas com o nome da etapa.
+
+**Concluir em tarefa nova (11/12/2026):** o círculo de concluir estava travado ("Crie a tarefa primeiro") enquanto a tarefa ainda era rascunho. Agora dá para marcar antes de criar, e o "Criar tarefa" guarda a tarefa já concluída e em Publicado.

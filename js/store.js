@@ -1,6 +1,6 @@
-import { config } from './config.js?v=243';
-import { uid } from './util.js?v=243';
-import { listarOrcamentos } from './orcamento.js?v=243';
+import { config } from './config.js?v=244';
+import { uid } from './util.js?v=244';
+import { listarOrcamentos } from './orcamento.js?v=244';
 
 const KINDS = ['cliente', 'proposta', 'contrato', 'pendencia', 'lancamento', 'processo', 'conteudo', 'insights', 'config', 'anotacao'];
 const LS_KEY = 'bodhi.painel.v1';

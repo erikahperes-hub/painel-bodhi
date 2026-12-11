@@ -1,10 +1,10 @@
-import { store } from '../store.js?v=243';
-import { alertas } from '../calc.js?v=243';
-import { esc, dataBR, hojeISO, toast } from '../util.js?v=243';
-import { ic } from '../icons.js?v=243';
-import { FORMATOS, etapaDe, pecas, diasEsperando, textoEspera, prazoAjuste, meuNome } from '../conteudo.js?v=243';
-import { abrirTarefa } from '../tarefa.js?v=243';
-import { alertaHTML } from '../ui.js?v=243';
+import { store } from '../store.js?v=244';
+import { alertas } from '../calc.js?v=244';
+import { esc, dataBR, hojeISO, toast } from '../util.js?v=244';
+import { ic } from '../icons.js?v=244';
+import { FORMATOS, etapaDe, pecas, diasEsperando, textoEspera, prazoAjuste, meuNome } from '../conteudo.js?v=244';
+import { abrirTarefa } from '../tarefa.js?v=244';
+import { alertaHTML } from '../ui.js?v=244';
 
 // Lembrete pelo WhatsApp para o cliente que não responde a aprovação. O número vem do campo WhatsApp do cliente
 // (ou do Contato principal); sem número, o WhatsApp abre para escolher o contato.

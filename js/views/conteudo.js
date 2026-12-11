@@ -1,16 +1,16 @@
-import { store } from '../store.js?v=243';
-import { esc, toast, dataBR, urlSegura, hojeISO, mesNome, norm, slug } from '../util.js?v=243';
-import { ic, flor } from '../icons.js?v=243';
-import { formulario, confirmar, abrirModal } from '../ui.js?v=243';
-import { ETAPAS, FORMATOS, REDES, formatoDe, redeDe, etapaDe, atrasada, pecas, pecasArquivadas, diasEsperando, textoEspera, prazoAjuste } from '../conteudo.js?v=243';
-import { idDrive, urlAbrir, urlImagem } from '../drive.js?v=243';
-import { feedPerfil } from '../feed-perfil.js?v=243';
-import { igApi } from '../instagram-api.js?v=243';
-import { lerPasta } from '../drive-pasta.js?v=243';
-import { lerTabela } from '../planejamento.js?v=243';
-import { config } from '../config.js?v=243';
-import { histCartao, histMontar, importarHistorico } from '../historico.js?v=243';
-import { abrirTarefa } from '../tarefa.js?v=243';
+import { store } from '../store.js?v=244';
+import { esc, toast, dataBR, urlSegura, hojeISO, mesNome, norm, slug } from '../util.js?v=244';
+import { ic, flor } from '../icons.js?v=244';
+import { formulario, confirmar, abrirModal } from '../ui.js?v=244';
+import { ETAPAS, FORMATOS, REDES, formatoDe, redeDe, etapaDe, atrasada, pecas, pecasArquivadas, diasEsperando, textoEspera, prazoAjuste } from '../conteudo.js?v=244';
+import { idDrive, urlAbrir, urlImagem } from '../drive.js?v=244';
+import { feedPerfil } from '../feed-perfil.js?v=244';
+import { igApi } from '../instagram-api.js?v=244';
+import { lerPasta } from '../drive-pasta.js?v=244';
+import { lerTabela } from '../planejamento.js?v=244';
+import { config } from '../config.js?v=244';
+import { histCartao, histMontar, importarHistorico } from '../historico.js?v=244';
+import { abrirTarefa } from '../tarefa.js?v=244';
 
 const RESPONSAVEIS = ['Érika', 'Milena'];
 // Aprovação do planejamento (ideia e roteiro) pelo cliente, antes de a tarefa ser produzida.

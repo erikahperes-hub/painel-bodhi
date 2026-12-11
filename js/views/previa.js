@@ -1,7 +1,7 @@
-import { store } from '../store.js?v=243';
-import { esc, hojeISO } from '../util.js?v=243';
-import { ic, flor } from '../icons.js?v=243';
-import { montarFeed, ETAPAS_CLIENTE } from '../instagram.js?v=243';
+import { store } from '../store.js?v=244';
+import { esc, hojeISO } from '../util.js?v=244';
+import { ic, flor } from '../icons.js?v=244';
+import { montarFeed, ETAPAS_CLIENTE } from '../instagram.js?v=244';
 
 export default {
   titulo: () => 'Prévia do cliente',

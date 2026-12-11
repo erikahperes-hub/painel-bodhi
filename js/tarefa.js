@@ -1,11 +1,11 @@
-import { store } from './store.js?v=243';
-import { esc, toast, dataBR, urlSegura, diasAte } from './util.js?v=243';
-import { ic } from './icons.js?v=243';
-import { confirmar, abrirGaveta, abrirModal } from './ui.js?v=243';
-import { ETAPAS, FORMATOS, REDES, atrasada, prazoAjuste } from './conteudo.js?v=243';
-import { idDrive, avisoLinkDrive, urlAbrir, urlBaixar, urlImagem, urlPlayer } from './drive.js?v=243';
-import { escolherDaPasta } from './drive-escolher.js?v=243';
-import { config } from './config.js?v=243';
+import { store } from './store.js?v=244';
+import { esc, toast, dataBR, urlSegura, diasAte } from './util.js?v=244';
+import { ic } from './icons.js?v=244';
+import { confirmar, abrirGaveta, abrirModal } from './ui.js?v=244';
+import { ETAPAS, FORMATOS, REDES, atrasada, prazoAjuste } from './conteudo.js?v=244';
+import { idDrive, avisoLinkDrive, urlAbrir, urlBaixar, urlImagem, urlPlayer } from './drive.js?v=244';
+import { escolherDaPasta } from './drive-escolher.js?v=244';
+import { config } from './config.js?v=244';
 
 // Ficha da tarefa de conteúdo. Pensada para o dia a dia de quem cria posts:
 //  - em cima, o caminho da tarefa (planejamento até publicado) com o próximo passo em destaque;
@@ -79,7 +79,7 @@ export function abrirTarefa(p = null, padrao = {}) {
   // O círculo de concluir, como no calendário: vazio quando em aberto, verde com o visto quando concluída.
   const marca = (t) => {
     const on = !!t.concluida;
-    return `<span class="ft-chk-w"><button type="button" class="ft-chk${on ? ' on' : ''}" data-t="concluir" aria-pressed="${on}" ${id ? '' : 'disabled'} title="${id ? (on ? 'Concluída. Clique para reabrir' : 'Marcar como concluída') : 'Crie a tarefa primeiro'}" aria-label="${on ? 'Tarefa concluída' : 'Marcar tarefa como concluída'}">${ic('check')}</button><span class="ft-chk-l">${on ? 'Concluída' : 'Concluir'}</span></span>`;
+    return `<span class="ft-chk-w"><button type="button" class="ft-chk${on ? ' on' : ''}" data-t="concluir" aria-pressed="${on}" title="${on ? 'Concluída. Clique para reabrir' : 'Marcar como concluída'}" aria-label="${on ? 'Tarefa concluída' : 'Marcar tarefa como concluída'}">${ic('check')}</button><span class="ft-chk-l">${on ? 'Concluída' : 'Concluir'}</span></span>`;
   };
 
   // ---------- partes da tela ----------
@@ -533,7 +533,7 @@ export function abrirTarefa(p = null, padrao = {}) {
     const novo = {
       ...t, titulo, link: urlSegura(link), capa: idDrive(capa),
       roteiro: campo('roteiro'), legenda: campo('legenda'),
-      criadoEm: new Date().toISOString(), concluida: false,
+      criadoEm: new Date().toISOString(), concluida: !!t.concluida,
     };
     try {
       const salvo = await store.salvar('conteudo', registrar(novo, 'criou esta tarefa'));
