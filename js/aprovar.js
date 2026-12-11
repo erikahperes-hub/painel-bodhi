@@ -1,8 +1,8 @@
-import { config } from './config.js?v=244';
-import { logo } from './logo.js?v=244';
-import { esc } from './util.js?v=244';
-import { flor } from './icons.js?v=244';
-import { montarFeed } from './instagram.js?v=244';
+import { config } from './config.js?v=245';
+import { logo } from './logo.js?v=245';
+import { esc } from './util.js?v=245';
+import { flor } from './icons.js?v=245';
+import { montarFeed } from './instagram.js?v=245';
 
 // Página pública de aprovação. Não tem login: o código do link (depois do #) identifica o cliente.
 // O banco só entrega as peças desse cliente e só aceita aprovar ou pedir alteração nelas.

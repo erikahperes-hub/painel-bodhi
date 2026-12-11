@@ -1,16 +1,16 @@
-import { store } from '../store.js?v=244';
-import { esc, toast, dataBR, urlSegura, hojeISO, mesNome, norm, slug } from '../util.js?v=244';
-import { ic, flor } from '../icons.js?v=244';
-import { formulario, confirmar, abrirModal } from '../ui.js?v=244';
-import { ETAPAS, FORMATOS, REDES, formatoDe, redeDe, etapaDe, atrasada, pecas, pecasArquivadas, diasEsperando, textoEspera, prazoAjuste } from '../conteudo.js?v=244';
-import { idDrive, urlAbrir, urlImagem } from '../drive.js?v=244';
-import { feedPerfil } from '../feed-perfil.js?v=244';
-import { igApi } from '../instagram-api.js?v=244';
-import { lerPasta } from '../drive-pasta.js?v=244';
-import { lerTabela } from '../planejamento.js?v=244';
-import { config } from '../config.js?v=244';
-import { histCartao, histMontar, importarHistorico } from '../historico.js?v=244';
-import { abrirTarefa } from '../tarefa.js?v=244';
+import { store } from '../store.js?v=245';
+import { esc, toast, dataBR, urlSegura, hojeISO, mesNome, norm, slug } from '../util.js?v=245';
+import { ic, flor } from '../icons.js?v=245';
+import { formulario, confirmar, abrirModal } from '../ui.js?v=245';
+import { ETAPAS, FORMATOS, REDES, formatoDe, redeDe, etapaDe, atrasada, pecas, pecasArquivadas, diasEsperando, textoEspera, prazoAjuste } from '../conteudo.js?v=245';
+import { idDrive, urlAbrir, urlImagem } from '../drive.js?v=245';
+import { feedPerfil } from '../feed-perfil.js?v=245';
+import { igApi } from '../instagram-api.js?v=245';
+import { lerPasta } from '../drive-pasta.js?v=245';
+import { lerTabela } from '../planejamento.js?v=245';
+import { config } from '../config.js?v=245';
+import { histCartao, histMontar, importarHistorico } from '../historico.js?v=245';
+import { abrirTarefa } from '../tarefa.js?v=245';
 
 const RESPONSAVEIS = ['Érika', 'Milena'];
 // Aprovação do planejamento (ideia e roteiro) pelo cliente, antes de a tarefa ser produzida.
@@ -197,170 +197,158 @@ const candidatasDoLink = (clienteId) => store.todos('conteudo')
   .filter((p) => !p.arquivada && p.clienteId === clienteId && (ETAPAS_DO_LINK.includes(p.etapa) || PLANO_DO_LINK.includes(p.planejamento)))
   .sort((a, b) => String(b.publicar || '').localeCompare(String(a.publicar || '')));
 
-function escolherTarefasDoLink(clienteId, aoFechar) {
+// Enviar para aprovação: duas colunas, "O cliente não vê" e "O cliente vê". Tocar numa tarefa passa de uma coluna para a outra.
+// Serve para qualquer coisa: um vídeo, uma capa, um story, o feed todo ou as ideias do planejamento. O cliente vê o que está na coluna da direita.
+// Por dentro continua valendo o modo seleção (verNoLink.selecao e clienteVe em cada tarefa); ao salvar, ele é ligado.
+function enviarParaAprovacao(clienteId, aoFechar) {
   const c = store.obter('cliente', clienteId);
-  // Além das que já esperam resposta, entram as que estão Em criação já com arte: ao marcar, vão para Aguardando aprovação.
-  const prontas = store.todos('conteudo').filter((p) => !p.arquivada && p.clienteId === clienteId && p.etapa === 'criacao' && ((p.midias || []).length || p.capa));
-  const lista = [...candidatasDoLink(clienteId), ...prontas].sort((a, b) => String(b.publicar || '').localeCompare(String(a.publicar || '')));
-  const marcada = new Set(lista.filter((p) => p.clienteVe).map((p) => p.id));
-  const etapaNome = (p) => (ETAPAS.find((e) => e.id === p.etapa)?.nome || p.etapa);
-  const espera = (p) => ['aprovacao', 'ajustes'].includes(p.etapa) || ['aprovacao', 'ajustes'].includes(p.planejamento);
-  // Onde cada tarefa aparece no link do cliente (regra de js/instagram.js): "Para aprovar" só mostra Aguardando aprovação;
-  // ajuste, aprovado e publicado vão para o Feed e o calendário; ideias enviadas do planejamento ficam na aba Planejamento.
-  const grupoDe = (p) => (p.etapa === 'aprovacao' || p.etapa === 'criacao' ? 'aprovar' : p.etapa === 'briefing' ? 'plano' : 'feed');
-  const SECOES = [
-    { id: 'aprovar', titulo: 'Para o cliente aprovar', dica: 'Marcada, aparece em “Para aprovar”, no Feed e no calendário dele.' },
-    { id: 'feed', titulo: 'Só no Feed e no calendário', dica: 'Ajustes, aprovadas e publicadas. Marcada, aparece no Feed e no calendário, mas não em “Para aprovar”.' },
-    { id: 'plano', titulo: 'Ideias do planejamento', dica: 'Marcada, aparece na aba Planejamento dele.' },
-  ];
+  if (!c) return;
+  const temArte = (p) => (p.midias || []).length > 0 || !!p.capa;
+  const hoje = hojeISO();
+  const [ano, mes] = hoje.split('-').map(Number);
+  const ini = new Date(ano, mes - 2, 1);
+  const inicioISO = `${ini.getFullYear()}-${String(ini.getMonth() + 1).padStart(2, '0')}-01`;
+  const eIdeiaNova = (p) => p.etapa === 'briefing' && !p.planejamento; // ideia do planejamento que ainda não foi enviada
+  const etapaNome = (p) => (p.etapa === 'criacao' ? 'Pronta para enviar' : p.etapa === 'briefing' ? 'Ideia do planejamento' : (ETAPAS.find((e) => e.id === p.etapa)?.nome || p.etapa));
   const capaDe = (p) => idDrive(p.capa) || idDrive((p.midias || [])[0]?.id) || '';
-  const curto = (t, n) => { const s = String(t || '').replace(/\s+/g, ' ').trim(); return s.length > n ? `${s.slice(0, n)}...` : s; };
-  const estado = { vista: 'lista', filtro: 'todas', mes: hojeISO().slice(0, 7) };
-
-  // Linha da lista: caixa, capa, título com detalhes, e a caixinha do calendário. "Ver detalhes" abre a capa maior e o texto da tarefa.
-  const linha = (p) => {
-    const capa = capaDe(p);
-    const meta = `${p.publicar ? dataBR(p.publicar) : 'Sem data'} · ${FORMATOS[p.formato]?.nome || 'Estático'} · ${etapaNome(p)}${(p.midias || []).length || p.capa ? '' : ' · sem arte'}${p.somenteCapa ? ' · só capa' : ''}${p.etapa === 'criacao' ? ' · ao marcar, vai para Aguardando aprovação' : ''}`;
-    const texto = curto(p.legenda, 360) || curto(p.roteiro, 360) || 'Sem legenda nem roteiro escritos.';
-    return `<div class="sel-linha" data-linha data-id="${esc(p.id)}" data-busca="${esc(norm(`${p.titulo} ${etapaNome(p)}`))}">
-      <div class="sel-topo">
-        <label class="sel-main"><input type="checkbox" data-tarefa="${esc(p.id)}" ${marcada.has(p.id) ? 'checked' : ''}>
-          <span class="sel-thumb">${capa ? `<img loading="lazy" alt="" src="${esc(urlImagem(capa, 160))}" onerror="this.remove()">` : ''}</span>
-          <span class="sel-t"><b>${esc(p.titulo || 'Sem título')}</b><small>${esc(meta)}</small></span></label>
-        <button type="button" class="btn ghost sm" data-det="${esc(p.id)}" aria-expanded="false">Ver detalhes</button>
-        <label class="sel-cal" title="Mostrar esta tarefa no calendário do cliente"><input type="checkbox" data-cal="${esc(p.id)}" ${p.noCalendario || p.somenteCapa ? '' : 'checked'} ${p.somenteCapa ? 'disabled' : ''}>No calendário</label>
-      </div>
-      <div class="sel-det" hidden>${capa ? `<img alt="" src="${esc(urlImagem(capa, 360))}" onerror="this.remove()">` : ''}<div><p>${esc(texto)}</p><p class="lbl">${esc(meta)}${p.responsavel ? ` · responsável: ${esc(p.responsavel)}` : ''}</p></div></div>
-    </div>`;
+  const quando = (p) => p.publicar || '9999-99-99';
+  const doCliente = () => store.todos('conteudo').filter((p) => !p.arquivada && p.clienteId === clienteId);
+  // O que pode ir para o cliente: o que já espera resposta ou foi aprovado, as Em criação que já têm arte e as ideias do planejamento.
+  const montarLista = () => {
+    const extras = doCliente().filter((p) => (p.etapa === 'criacao' && temArte(p)) || eIdeiaNova(p));
+    return [...new Map([...candidatasDoLink(clienteId), ...extras].map((p) => [p.id, p])).values()].sort((a, b) => quando(a).localeCompare(quando(b)));
   };
+  let lista = montarLista();
+  const semArte = doCliente().filter((p) => p.etapa === 'criacao' && !temArte(p)).length;
+  // O que o cliente já vê hoje. Com o modo seleção desligado vale a regra automática (espera resposta + aprovado do mês passado em diante).
+  const autoVe = (p) => {
+    if (['aprovacao', 'ajustes'].includes(p.etapa) || ['aprovacao', 'ajustes'].includes(p.planejamento)) return true;
+    if (!(['aprovado', 'publicado'].includes(p.etapa) || p.planejamento === 'aprovado')) return false;
+    const d = p.publicar || '';
+    return d >= hoje || (d >= inicioISO && temArte(p)) || (p.etapa === 'aprovado' && !d);
+  };
+  const jaVe = (p) => (p.etapa === 'criacao' || eIdeiaNova(p) ? false : verDoCliente(store.obter('cliente', clienteId)).selecao ? !!p.clienteVe : autoVe(p));
+  let base = new Map(lista.map((p) => [p.id, jaVe(p)]));
+  const ve = new Map(base);
+  // Cada aba é um tipo de conteúdo. Posts = reels, carrosséis e estáticos para aprovar. Grid do feed = capas e posts já publicados, só para o cliente ver como o feed fica.
+  const ABAS = [['posts', 'Posts', 'Reels, carrosséis e posts estáticos para o cliente aprovar.'], ['grid', 'Grid do feed', 'Capas e posts já publicados, para o cliente ver como o feed fica. O que você manda em Posts também aparece no grid dele.'], ['story', 'Stories', 'Stories para o cliente aprovar.'], ['ideia', 'Ideias do planejamento', 'Ideias para o cliente aprovar antes de virarem conteúdo.']];
+  const tipoDe = (p) => (p.etapa === 'briefing' ? 'ideia' : p.somenteCapa ? 'grid' : p.formato === 'story' ? 'story' : p.etapa === 'publicado' ? 'grid' : 'posts');
+  let aba = (ABAS.find(([id]) => lista.some((p) => tipoDe(p) === id)) || ABAS[0])[0];
+  const mostrar = { publicado: false }; // as já publicadas ficam escondidas até você pedir
+  const grupoOculto = (p) => (p.etapa === 'publicado' && tipoDe(p) !== 'grid' ? 'publicado' : '');
+  const sujo = () => lista.some((p) => ve.get(p.id) !== base.get(p.id));
+  const nVe = () => lista.filter((p) => ve.get(p.id)).length;
+  const naAba = (p) => tipoDe(p) === aba;
+  const visivelNaEsquerda = (p) => naAba(p) && !ve.get(p.id) && (!grupoOculto(p) || mostrar[grupoOculto(p)]);
 
-  // Um bloco por destino, cada um com a regra dita em palavras e botões só para ele.
-  const secao = (s) => {
-    const itens = lista.filter((p) => grupoDe(p) === s.id);
-    if (!itens.length) return '';
-    return `<section class="sel-sec" data-sec="${s.id}">
-      <div class="sel-sec-h"><div><b>${s.titulo}</b> <span class="lbl">${itens.length}</span><small>${s.dica}</small></div>
-        <div class="actions"><button type="button" class="btn sec sm" data-sec-modo="todas" data-sec-id="${s.id}">Marcar todas</button><button type="button" class="btn ghost sm" data-sec-modo="nenhuma" data-sec-id="${s.id}">Desmarcar todas</button></div></div>
-      <div class="sel-cab"><span>Mostrar ao cliente</span><span>No calendário dele</span></div>
-      ${itens.map(linha).join('')}</section>`;
+  const montarUrl = (token) => `${location.origin}${location.pathname.replace(/[^/]*$/, '')}a#${token}`;
+  let url = '';
+  const garantirUrl = async () => { if (!url) url = montarUrl(await store.linkAprovacao(clienteId)); return url; };
+
+  const card = (p, dentro) => {
+    const capa = capaDe(p);
+    const meta = `${p.publicar ? dataBR(p.publicar) : 'Sem data'} · ${FORMATOS[p.formato]?.nome || 'Estático'} · ${etapaNome(p)}`;
+    return `<button type="button" class="ap-card" data-ap="${esc(p.id)}" aria-label="${esc(dentro ? `Tirar do cliente: ${p.titulo || 'Sem título'}` : `Mandar para o cliente: ${p.titulo || 'Sem título'}`)}">
+      <span class="ap-th">${capa ? `<img loading="lazy" alt="" src="${esc(urlImagem(capa, 120))}" onerror="this.remove()">` : ''}</span>
+      <span class="ap-t"><b>${esc(p.titulo || 'Sem título')}</b><small>${esc(meta)}</small></span>
+      <i class="ap-ic" aria-hidden="true">${dentro ? '×' : '+'}</i></button>`;
   };
 
   const m = abrirModal({
-    titulo: `O que ${c.nome} vê no link`,
-    subtitulo: 'Marque o que o cliente pode ver. Cada bloco diz onde a tarefa aparece, e “No calendário” decide se ela entra no calendário dele. O que ficar desmarcado fica escondido.',
+    titulo: `Enviar para aprovação · ${c.nome}`,
+    subtitulo: 'Escolha o tipo em cima e toque no que o cliente deve ver. Ele só vê a coluna da direita.',
     largo: true,
-    corpo: `<div class="sel-resumo" data-sel-resumo aria-live="polite"></div>
-      <div class="sel-barra">
-        <div class="tabs" role="tablist" style="margin:0"><button type="button" class="tab on" data-vista="lista">Lista</button><button type="button" class="tab" data-vista="calendario">${ic('calendar')}Escolher pelo calendário</button></div>
-        <input id="sel-busca" type="search" placeholder="Buscar por título ou etapa" aria-label="Buscar tarefa">
+    corpo: `<div class="ap-abas" role="tablist" data-ap-abas></div>
+      <p class="lbl ap-dica" data-ap-dica></p>
+      <div class="ap-cols">
+        <section class="ap-col ap-fora"><div class="ap-h"><h3>O cliente não vê <span class="lbl" data-ap-nfora></span></h3><button type="button" class="btn ghost sm" data-ap-todas="1">Mandar todas</button></div><div class="ap-lista" data-ap-fora></div><div class="ap-extra" data-ap-extra></div></section>
+        <section class="ap-col ap-dentro"><div class="ap-h"><h3>O cliente vê <span class="lbl" data-ap-ndentro></span></h3><button type="button" class="btn ghost sm" data-ap-todas="0">Tirar todas</button></div><div class="ap-lista" data-ap-dentro></div></section>
       </div>
-      <div class="actions sel-filtros" style="margin:8px 0;flex-wrap:wrap"><span class="lbl">Ver só</span>
-        <button type="button" class="btn sec sm ativo" data-filtro="todas">Todas</button><button type="button" class="btn sec sm" data-filtro="aprovar">Para aprovar</button><button type="button" class="btn sec sm" data-filtro="feed">Feed e calendário</button><button type="button" class="btn sec sm" data-filtro="marcadas">As que o cliente vê</button></div>
-      <div class="sel-lista" data-painel="lista">${lista.length ? SECOES.map(secao).join('') : '<p class="lbl">Nenhuma tarefa enviada para aprovação ainda.</p>'}</div>
-      <div class="sel-cal-vista" data-painel="calendario" hidden></div>
-      <div class="modal-f"><button type="button" class="btn ghost" data-sel-fechar>Cancelar</button><div class="actions"><button type="button" class="btn pri" data-sel-salvar>Salvar escolha</button></div></div>`,
+      ${semArte ? `<p class="lbl ap-aviso">${semArte} ${semArte === 1 ? 'tarefa ainda está' : 'tarefas ainda estão'} Em criação sem arte, por isso não ${semArte === 1 ? 'aparece' : 'aparecem'} aqui.</p>` : ''}
+      <div class="ap-rod"><span class="ap-n" data-ap-n aria-live="polite"></span>
+        <span class="actions"><button type="button" class="btn ghost" data-ap-previa>${ic('image')}Ver como o cliente vê</button><button type="button" class="btn sec" data-ap-copiar>${ic('link')}Copiar link</button><button type="button" class="btn pri" data-ap-zap>${ic('send')}Enviar no WhatsApp</button></span></div>
+      <p class="ap-novo"><button type="button" class="btn ghost sm" data-ap-renovar>Gerar um link novo</button><span class="lbl">O link do cliente é sempre o mesmo. Se for parar em mãos erradas, gere outro: o antigo deixa de funcionar.</span></p>`,
   });
 
-  const caixas = () => [...m.el.querySelectorAll('[data-tarefa]')];
-  const caixaDe = (id) => m.el.querySelector(`[data-tarefa="${CSS.escape(id)}"]`);
-  const calDe = (id) => m.el.querySelector(`[data-cal="${CSS.escape(id)}"]`);
-  const contar = () => {
-    let a = 0; let f = 0; let k = 0; let pl = 0;
-    for (const x of caixas()) {
-      if (!x.checked) continue;
-      const p = lista.find((y) => y.id === x.dataset.tarefa);
-      const g = grupoDe(p);
-      if (g === 'aprovar') a += 1;
-      if (g === 'plano') pl += 1; else { f += 1; if (calDe(p.id)?.checked) k += 1; }
-    }
-    const pecas = (n, um, varios) => `<b>${n}</b> ${n === 1 ? um : varios}`;
-    m.el.querySelector('[data-sel-resumo]').innerHTML = `<span>O cliente vai ver:</span> <span>${pecas(a, 'tarefa', 'tarefas')} em “Para aprovar”</span> <span>${pecas(f, 'tarefa', 'tarefas')} no Feed</span> <span>${pecas(k, 'tarefa', 'tarefas')} no calendário</span>${pl ? ` <span>${pecas(pl, 'ideia', 'ideias')} no Planejamento</span>` : ''}`;
+  const el = (s) => m.el.querySelector(s);
+  const pinta = () => {
+    el('[data-ap-abas]').innerHTML = ABAS.map(([id, nome]) => { const n = lista.filter((p) => tipoDe(p) === id && ve.get(p.id)).length; return `<button type="button" role="tab" class="ap-aba${id === aba ? ' on' : ''}" aria-selected="${id === aba}" data-ap-aba="${id}">${nome}${n ? `<span class="ap-aba-n">${n}</span>` : ''}</button>`; }).join('');
+    el('[data-ap-dica]').textContent = ABAS.find(([id]) => id === aba)[2];
+    const ordem = (a) => (aba === 'grid' ? [...a].reverse() : a); // no grid as mais novas primeiro
+    const dentro = ordem(lista.filter((p) => naAba(p) && ve.get(p.id)));
+    const fora = ordem(lista.filter(visivelNaEsquerda));
+    const nPub = lista.filter((p) => naAba(p) && !ve.get(p.id) && grupoOculto(p) === 'publicado').length;
+    el('[data-ap-fora]').innerHTML = fora.length ? fora.map((p) => card(p, false)).join('') : `<p class="ap-vazio">${lista.some(naAba) ? 'Nada aqui. Tudo deste tipo já está com o cliente.' : 'Não há nada deste tipo para enviar.'}</p>`;
+    el('[data-ap-dentro]').innerHTML = dentro.length ? dentro.map((p) => card(p, true)).join('') : '<p class="ap-vazio">Toque em algo ao lado para o cliente ver.</p>';
+    const botao = (g, n, um, varios) => (n || mostrar[g] ? `<button type="button" class="btn ghost sm" data-ap-grupo="${g}">${mostrar[g] ? `Esconder ${varios}` : `Mostrar ${n} ${n === 1 ? um : varios}`}</button>` : '');
+    el('[data-ap-extra]').innerHTML = botao('publicado', nPub, 'já publicada', 'as já publicadas');
+    el('[data-ap-nfora]').textContent = fora.length ? `(${fora.length})` : '';
+    el('[data-ap-ndentro]').textContent = dentro.length ? `(${dentro.length})` : '';
+    const n = nVe();
+    el('[data-ap-n]').innerHTML = `<b>${n}</b> ${n === 1 ? 'tarefa vai' : 'tarefas vão'} para o cliente`;
   };
 
-  // Aplica busca e filtro na lista.
-  function filtrar() {
-    const q = norm(m.el.querySelector('#sel-busca').value);
-    m.el.querySelectorAll('[data-linha]').forEach((l) => {
-      const p = lista.find((y) => y.id === l.dataset.id);
-      const ok = (!q || l.dataset.busca.includes(q)) && (estado.filtro === 'todas' || (estado.filtro === 'marcadas' ? caixaDe(p.id).checked : grupoDe(p) === estado.filtro));
-      l.style.display = ok ? '' : 'none';
-    });
-    m.el.querySelectorAll('.sel-sec').forEach((s) => { s.style.display = [...s.querySelectorAll('[data-linha]')].some((l) => l.style.display !== 'none') ? '' : 'none'; });
-  }
-
-  // Calendário do mês: cada tarefa é um botão; clicar marca ou desmarca (mesma caixa da lista).
-  function desenharCal() {
-    const [a, mm] = estado.mes.split('-').map(Number);
-    const primeiro = new Date(a, mm - 1, 1).getDay();
-    const dias = new Date(a, mm, 0).getDate();
-    const semanas = Math.ceil((primeiro + dias) / 7);
-    const porDia = {};
-    lista.filter((p) => p.publicar).forEach((p) => { (porDia[p.publicar.slice(0, 10)] ||= []).push(p); });
-    const chip = (p) => `<button type="button" class="sel-chip${caixaDe(p.id).checked ? ' on' : ''}" data-chip="${esc(p.id)}" title="${esc(`${p.titulo} · ${etapaNome(p)}`)}"><span>${caixaDe(p.id).checked ? '✓ ' : ''}${esc(curto(p.titulo, 26))}</span></button>`;
-    const celulas = Array.from({ length: semanas * 7 }, (_, i) => {
-      const d = new Date(a, mm - 1, 1 - primeiro + i);
-      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      return `<div class="sel-dia${d.getMonth() !== mm - 1 ? ' fora' : ''}"><i>${d.getDate()}</i>${(porDia[iso] || []).map(chip).join('')}</div>`;
-    }).join('');
-    const semData = lista.filter((p) => !p.publicar);
-    m.el.querySelector('[data-painel="calendario"]').innerHTML = `<div class="sel-mes"><button type="button" class="iconbtn" data-mes="-1" aria-label="Mês anterior"><span style="display:grid;transform:scaleX(-1)">${ic('chev')}</span></button><b>${esc(mesNome(mm - 1))} de ${a}</b><button type="button" class="iconbtn" data-mes="1" aria-label="Próximo mês">${ic('chev')}</button></div>
-      <p class="lbl" style="margin:4px 0 8px">Clique em uma tarefa para ela aparecer (✓) ou sumir do link do cliente. Passe o mouse para ver o nome inteiro.</p>
-      <div class="sel-grade">${['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'].map((d) => `<div class="sel-dow">${d}</div>`).join('')}${celulas}</div>
-      ${semData.length ? `<h4 class="ig-sub" style="margin:10px 0 4px">Sem data</h4><div class="sel-semdata">${semData.map(chip).join('')}</div>` : ''}`;
-  }
-  const mostrarVista = (v) => {
-    estado.vista = v;
-    m.el.querySelectorAll('[data-vista]').forEach((b) => b.classList.toggle('on', b.dataset.vista === v));
-    m.el.querySelector('[data-painel="lista"]').hidden = v !== 'lista';
-    m.el.querySelector('[data-painel="calendario"]').hidden = v !== 'calendario';
-    m.el.querySelectorAll('.sel-filtros [data-filtro], #sel-busca').forEach((x) => { x.style.visibility = v === 'lista' ? '' : 'hidden'; });
-    if (v === 'calendario') desenharCal();
-  };
-
-  contar();
-  m.el.addEventListener('change', (e) => { if (e.target.matches('[data-tarefa], [data-cal]')) { contar(); if (estado.filtro === 'marcadas') filtrar(); } });
-  m.el.querySelector('#sel-busca').addEventListener('input', filtrar);
-  m.el.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-vista],[data-filtro],[data-det],[data-chip],[data-mes]');
-    if (!t) return;
-    if (t.dataset.vista) mostrarVista(t.dataset.vista);
-    else if (t.dataset.filtro) { estado.filtro = t.dataset.filtro; m.el.querySelectorAll('[data-filtro]').forEach((b) => b.classList.toggle('ativo', b === t)); filtrar(); }
-    else if (t.dataset.det) { const det = t.closest('.sel-linha').querySelector('.sel-det'); det.hidden = !det.hidden; t.setAttribute('aria-expanded', String(!det.hidden)); t.textContent = det.hidden ? 'Ver detalhes' : 'Esconder detalhes'; }
-    else if (t.dataset.chip) { const x = caixaDe(t.dataset.chip); x.checked = !x.checked; contar(); desenharCal(); }
-    else if (t.dataset.mes) { const [a, mm] = estado.mes.split('-').map(Number); const d = new Date(a, mm - 1 + Number(t.dataset.mes), 1); estado.mes = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; desenharCal(); }
-  });
-  // "Marcar todas" e "Desmarcar todas" valem só para o bloco em que estão (e só para o que a busca e o filtro deixam à vista).
-  m.el.querySelectorAll('[data-sec-modo]').forEach((b) => b.addEventListener('click', () => {
-    m.el.querySelectorAll(`.sel-sec[data-sec="${b.dataset.secId}"] [data-linha]`).forEach((l) => {
-      if (l.style.display === 'none') return;
-      const x = caixaDe(l.dataset.id);
-      if (x) x.checked = b.dataset.secModo === 'todas';
-    });
-    contar();
-    if (estado.filtro === 'marcadas') filtrar();
-  }));
-  m.el.querySelector('[data-sel-fechar]').onclick = () => m.fechar();
-  m.el.querySelector('[data-sel-salvar]').onclick = async (e) => {
-    const botao = e.currentTarget;
-    botao.disabled = true;
-    let n = 0;
-    try {
-      for (const x of caixas()) {
-        const p = lista.find((y) => y.id === x.dataset.tarefa);
-        const cal = calDe(p.id)?.checked !== false;
-        const calAntes = !(p.noCalendario || p.somenteCapa);
-        if (!!p.clienteVe === x.checked && cal === calAntes) continue;
-        const novo = { ...p, clienteVe: x.checked, atualizadoEm: new Date().toISOString() };
-        if (p.somenteCapa) { /* capa do Instagram: nunca entra no calendário */ } else novo.noCalendario = !cal;
-        if (x.checked && p.etapa === 'criacao') novo.etapa = 'aprovacao'; // marcou uma tarefa pronta: ela passa a esperar a resposta do cliente
-        await store.salvar('conteudo', novo);
-        n += 1;
+  // Grava a escolha: quem está na coluna da direita fica visível. Uma tarefa Em criação que vai para lá passa a Aguardando aprovação,
+  // e uma ideia do planejamento passa a aguardar a resposta do cliente na aba Planejamento dele.
+  const salvar = async () => {
+    const tirarIdeias = lista.filter((p) => p.etapa === 'briefing' && p.planejamento && base.get(p.id) && !ve.get(p.id));
+    if (tirarIdeias.length && !(await confirmar(`Tirar ${tirarIdeias.length} ${tirarIdeias.length === 1 ? 'ideia' : 'ideias'} do link do cliente? Elas voltam para o Planejamento e a resposta que ele deu (se houver) deixa de aparecer para ele.`, 'Tirar do link', true))) return false;
+    const agora = new Date().toISOString();
+    for (const p of lista) {
+      const quer = !!ve.get(p.id);
+      const novo = { ...p };
+      let mudou = false;
+      if (!!p.clienteVe !== quer) { novo.clienteVe = quer; mudou = true; }
+      if (quer && p.etapa === 'criacao') { novo.etapa = 'aprovacao'; mudou = true; }
+      if (p.etapa === 'briefing') {
+        if (quer && !p.planejamento) { novo.planejamento = 'aprovacao'; mudou = true; }
+        if (!quer && p.planejamento && base.get(p.id)) { novo.planejamento = ''; mudou = true; }
       }
-    } catch (err) { toast(err.message || 'Não consegui salvar a escolha.', true); botao.disabled = false; return; }
-    m.fechar();
-    toast(n ? 'Escolha salva' : 'Nada mudou');
-    aoFechar?.();
+      if (mudou) { novo.atualizadoEm = agora; await store.salvar('conteudo', novo); }
+    }
+    if (!verDoCliente(store.obter('cliente', clienteId)).selecao) await salvarVerNoLink(clienteId, { selecao: true });
+    lista = montarLista();
+    lista.forEach((p) => { if (!ve.has(p.id)) ve.set(p.id, false); });
+    base = new Map(lista.map((p) => [p.id, !!ve.get(p.id)]));
+    pinta();
+    return true;
   };
+  const salvarComAviso = async () => { try { return await salvar(); } catch (err) { toast(err.message || 'Não consegui salvar a escolha.', true); return false; } };
+
+  const fecharDireto = m.fechar;
+  m.fechar = () => {
+    if (!sujo()) { fecharDireto(); aoFechar?.(); return; }
+    confirmar('Você mexeu na escolha e ainda não salvou. Sair assim perde as mudanças.', 'Sair sem salvar', true).then((ok) => { if (ok) { fecharDireto(); aoFechar?.(); } });
+  };
+
+  const telefone = () => { const d = String(c.whatsapp || '').replace(/\D/g, ''); return d.length === 10 || d.length === 11 ? `55${d}` : d; };
+  const mensagem = () => { const n = nVe(); return `Oi! Tudo bem? Separei ${n === 1 ? '1 conteúdo' : `${n} conteúdos`} para você aprovar.\n\nÉ só abrir o link, conferir a arte e a legenda e tocar em Aprovar ou Pedir alteração:\n${url}\n\nQualquer dúvida, é só chamar!`; };
+  const enviar = async (como) => {
+    if (!nVe()) { toast('Passe ao menos uma tarefa para a coluna “O cliente vê”.', true); return; }
+    try { await garantirUrl(); } catch (err) { toast(err.message || 'Não consegui gerar o link agora. Tente de novo.', true); return; }
+    if (!(await salvarComAviso())) return;
+    if (como === 'copiar') { try { await navigator.clipboard.writeText(url); toast('Escolha salva e link copiado'); } catch { toast('Escolha salva. Não consegui copiar: use o botão de novo.', true); } return; }
+    toast('Escolha salva');
+    window.open(`https://wa.me/${telefone()}?text=${encodeURIComponent(mensagem())}`, '_blank', 'noopener');
+  };
+
+  pinta();
+  garantirUrl().catch(() => { /* tenta de novo ao copiar ou enviar */ });
+  m.el.addEventListener('click', async (e) => {
+    const t = e.target.closest('[data-ap],[data-ap-todas],[data-ap-grupo],[data-ap-aba],[data-ap-copiar],[data-ap-zap],[data-ap-previa],[data-ap-renovar]');
+    if (!t) return;
+    if (t.dataset.ap) { ve.set(t.dataset.ap, !ve.get(t.dataset.ap)); pinta(); return; }
+    if (t.dataset.apTodas !== undefined) { const quer = t.dataset.apTodas === '1'; (quer ? lista.filter(visivelNaEsquerda) : lista.filter((p) => naAba(p) && ve.get(p.id))).forEach((p) => ve.set(p.id, quer)); pinta(); return; }
+    if (t.dataset.apAba) { aba = t.dataset.apAba; pinta(); return; }
+    if (t.dataset.apGrupo) { mostrar[t.dataset.apGrupo] = !mostrar[t.dataset.apGrupo]; pinta(); return; }
+    if (t.hasAttribute('data-ap-copiar')) { enviar('copiar'); return; }
+    if (t.hasAttribute('data-ap-zap')) { enviar('zap'); return; }
+    if (t.hasAttribute('data-ap-previa')) { if (!(await salvarComAviso())) return; fecharDireto(); aoFechar?.(); location.hash = `#/previa/${clienteId}`; return; }
+    if (t.hasAttribute('data-ap-renovar')) {
+      if (!(await confirmar('Gerar um novo link? O link atual deixa de funcionar e você precisa enviar o novo ao cliente.', 'Gerar novo link', true))) return;
+      try { url = montarUrl(await store.linkAprovacao(clienteId, true)); toast('Novo link gerado. Use “Copiar link” ou “Enviar no WhatsApp”.'); } catch (err) { toast(err.message || 'Não consegui gerar agora.', true); }
+    }
+  });
 }
 
 // Enviar planejamento: você escolhe quais ideias o cliente vê na aba Planejamento do link dele (e pode tirar as que já foram).
@@ -412,7 +400,7 @@ function escolherPlanejamento(clienteId) {
 }
 
 function botoesCabecalho(filtro) {
-  return `<div class="actions">${filtro ? `<button class="btn sec sm" data-act="enviar-planejamento" data-cliente="${esc(filtro)}">${ic('send')}Enviar planejamento</button><button class="btn sec sm" data-act="link-aprovacao" data-cliente="${esc(filtro)}">${ic('link')}Link de aprovação</button>` : ''}
+  return `<div class="actions">${filtro ? `<button class="btn sec sm" data-act="link-aprovacao" data-cliente="${esc(filtro)}">${ic('send')}Enviar para aprovação</button>` : ''}
     <button class="btn sec sm" data-act="adicionar-pecas" data-cliente="${esc(filtro)}">${ic('upload')}Adicionar em lote</button>
     ${botaoFiltros()}
     <button class="btn pri sm" data-act="nova-peca" data-cliente="${esc(filtro)}">${ic('plus')}Nova tarefa</button>
@@ -922,80 +910,7 @@ export default {
     'adicionar-pecas': (el) => escolherAdicionar(el.dataset.cliente),
     'importar-pasta': () => importarDaPasta(),
     'colar-planejamento': (el) => colarPlanejamento(el.dataset.cliente),
-    'link-aprovacao': async (el) => {
-      const c = store.obter('cliente', el.dataset.cliente);
-      if (!c) return;
-      const montar = (token) => `${location.origin}${location.pathname.replace(/[^/]*$/, '')}a#${token}`;
-      let url = montar(await store.linkAprovacao(c.id));
-      const m = abrirModal({
-        titulo: `Link de aprovação: ${c.nome}`,
-        subtitulo: 'Quem tem este link vê só o que você liberar abaixo. Não precisa de senha.',
-        corpo: `<div class="lk-topo"><input id="link-ap" readonly value="${esc(url)}" aria-label="Link do cliente"><button class="btn pri" data-copiar>${ic('link')}Copiar link</button></div>
-          <p class="lk-aviso">Se o link for parar em mãos erradas, gere um novo: o antigo deixa de funcionar.</p>
-          <span class="lk-sec">O que o cliente vê</span>
-          <div class="lk-grade">
-            <div class="lk-t lk-fixo"><div class="lk-r"><b>Para aprovar</b><em>sempre</em></div><small>O que espera a resposta dele</small></div>
-            <div class="lk-t"><label class="lk-r"><b>Planejamento</b><input type="checkbox" data-ver="plano"><span class="lk-sw"></span></label><small>As ideias que você enviar</small></div>
-            <div class="lk-t"><label class="lk-r"><b>Feed</b><input type="checkbox" data-ver="feed"><span class="lk-sw"></span></label><small data-feed-leg>A grade de publicações</small>
-              <div class="lk-seg"><button type="button" data-feedmodo="0">Por mês</button><button type="button" data-feedmodo="1">Igual ao Instagram</button></div></div>
-            <div class="lk-t"><label class="lk-r"><b>Stories</b><input type="checkbox" data-ver="stories"><span class="lk-sw"></span></label><small>Os stories do mês</small></div>
-            <div class="lk-t"><label class="lk-r"><b>Calendário</b><input type="checkbox" data-ver="calendario"><span class="lk-sw"></span></label><small>Cada tarefa no dia de publicar</small></div>
-          </div>
-          <span class="lk-sec">Quais tarefas aparecem</span>
-          <div class="lk-dois">
-            <button type="button" class="lk-t" data-sel="0"><b>Tudo que espera resposta</b><small>Automático, mais o aprovado recente</small></button>
-            <button type="button" class="lk-t" data-sel="1"><b>Eu escolho</b><small data-ver-n></small></button>
-          </div>
-          <div class="actions" style="margin-top:8px"><button type="button" class="btn sec sm" data-escolher>Escolher as tarefas</button></div>
-          <div class="lk-res" data-res></div>
-          <div class="modal-f"><button class="btn ghost danger" data-renovar>Gerar novo link</button><div class="actions"><button class="btn sec" data-fechar-link>Fechar</button><button class="btn sec" data-previa>${ic('image')}Prévia do cliente</button>${navigator.share ? `<button class="btn sec" data-compartilhar>${ic('send')}Compartilhar</button>` : ''}</div></div>`,
-      });
-      // Chaves do que o cliente vê (abas, Feed por mês ou igual ao Instagram, e quais tarefas). Pelo menos uma entre Feed, Stories e Calendário fica ligada.
-      const marcarVer = () => {
-        const v = verDoCliente(store.obter('cliente', c.id));
-        m.el.querySelectorAll('[data-ver]').forEach((x) => { x.checked = !!v[x.dataset.ver]; x.closest('.lk-t').classList.toggle('on', x.checked); });
-        m.el.querySelectorAll('[data-feedmodo]').forEach((b) => { const on = (b.dataset.feedmodo === '1') === !!v.feedContinuo; b.classList.toggle('a', on); b.setAttribute('aria-pressed', on); b.disabled = !v.feed; });
-        m.el.querySelector('[data-feed-leg]').textContent = v.feedContinuo ? 'Tudo junto, fixadas primeiro, como no perfil' : 'Uma página por mês, com setas';
-        const cand = candidatasDoLink(c.id);
-        const n = cand.filter((p) => p.clienteVe).length;
-        m.el.querySelectorAll('[data-sel]').forEach((b) => { const on = (b.dataset.sel === '1') === !!v.selecao; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-        m.el.querySelector('[data-ver-n]').textContent = v.selecao ? `${n} de ${cand.length} ${cand.length === 1 ? 'tarefa marcada' : 'tarefas marcadas'}` : 'Você marca uma por uma';
-        m.el.querySelector('[data-escolher]').style.display = v.selecao ? '' : 'none';
-        const abas = ['Para aprovar', v.plano && 'Planejamento', v.feed && 'Feed', v.stories && 'Stories', v.calendario && 'Calendário'].filter(Boolean);
-        m.el.querySelector('[data-res]').innerHTML = `O cliente vai ver: ${abas.map((a) => `<i>${a}</i>`).join('')}`;
-      };
-      marcarVer();
-      const mudar = async (chave, valor) => {
-        const v = verDoCliente(store.obter('cliente', c.id));
-        if (valor === false && ['feed', 'stories', 'calendario'].includes(chave) && ['feed', 'stories', 'calendario'].filter((k) => k !== chave).every((k) => v[k] === false)) { toast('Deixe pelo menos uma das três ligada: Feed, Stories ou Calendário.', true); marcarVer(); return; }
-        try { await salvarVerNoLink(c.id, { [chave]: valor }); } catch (err) { toast(err.message || 'Não consegui salvar.', true); marcarVer(); return; }
-        marcarVer();
-        if (chave === 'selecao' && valor && !candidatasDoLink(c.id).some((p) => p.clienteVe)) { toast('Modo “Eu escolho” ligado. Nenhuma tarefa marcada ainda: o cliente verá a página vazia até você escolher.'); escolherTarefasDoLink(c.id, marcarVer); }
-        else toast(chave === 'selecao' ? (valor ? 'Modo “Eu escolho” ligado' : 'Voltou para “Tudo que espera resposta”') : 'Salvo');
-        if (chave === 'feedContinuo' && valor) toast('Feed igual ao Instagram ligado. Para o cliente ver as capas, elas precisam estar marcadas em “Eu escolho”.');
-      };
-      m.el.querySelectorAll('[data-ver]').forEach((x) => x.addEventListener('change', () => mudar(x.dataset.ver, x.checked)));
-      m.el.querySelectorAll('[data-feedmodo]').forEach((b) => b.addEventListener('click', () => mudar('feedContinuo', b.dataset.feedmodo === '1')));
-      m.el.querySelectorAll('[data-sel]').forEach((b) => b.addEventListener('click', () => mudar('selecao', b.dataset.sel === '1')));
-      m.el.querySelector('[data-escolher]').onclick = () => escolherTarefasDoLink(c.id, marcarVer);
-      const campo = m.el.querySelector('#link-ap');
-      campo.addEventListener('focus', () => campo.select());
-      m.el.querySelector('[data-fechar-link]').onclick = () => m.fechar();
-      m.el.querySelector('[data-previa]').onclick = () => { m.fechar(); location.hash = `#/previa/${c.id}`; };
-      m.el.querySelector('[data-copiar]').onclick = async () => {
-        try { await navigator.clipboard.writeText(campo.value); toast('Link copiado'); } catch { campo.select(); toast('Selecionei o link: use Ctrl+C para copiar'); }
-      };
-      const compartilhar = m.el.querySelector('[data-compartilhar]');
-      if (compartilhar) compartilhar.onclick = async () => {
-        try { await navigator.share({ title: `Aprovação de conteúdo: ${c.nome}`, text: 'Link para aprovar o conteúdo:', url: campo.value }); } catch { /* a pessoa fechou a janela de compartilhar */ }
-      };
-      m.el.querySelector('[data-renovar]').onclick = async () => {
-        if (!(await confirmar('Gerar um novo link? O link atual deixa de funcionar e você precisa enviar o novo ao cliente.', 'Gerar novo link', true))) return;
-        url = montar(await store.linkAprovacao(c.id, true));
-        campo.value = url;
-        toast('Novo link gerado');
-      };
-    },
+    'link-aprovacao': (el) => enviarParaAprovacao(el.dataset.cliente),
     'aba-conteudo': (el) => { aba = ['calendario', 'feed'].includes(el.dataset.aba) ? el.dataset.aba : 'status'; recarregarTela(); },
     // Alterna entre clientes ativos e inativos (volta para a lista, sem cliente escolhido).
     'ver-clientes': (el) => { verInativos = el.dataset.v === 'inativos'; if (location.hash.replace(/^#\/?/, '').split('/').length > 1) location.hash = '#/conteudo'; recarregarTela(); },

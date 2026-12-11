@@ -1,7 +1,7 @@
-import { store } from '../store.js?v=244';
-import { esc, toast } from '../util.js?v=244';
-import { ic, flor } from '../icons.js?v=244';
-import { formulario, confirmar } from '../ui.js?v=244';
+import { store } from '../store.js?v=245';
+import { esc, toast } from '../util.js?v=245';
+import { ic, flor } from '../icons.js?v=245';
+import { formulario, confirmar } from '../ui.js?v=245';
 
 const p = (titulo, detalhes = []) => ({ titulo, detalhes });
 
@@ -87,7 +87,7 @@ const PADRAO_CONTEUDO = {
       descricao: 'O cliente aprova as ideias antes de gastarmos tempo de produção.',
       passos: [
         p('Enviar o planejamento', ['Conteúdo > escolha o cliente > Enviar planejamento.', 'Todas as ideias da coluna Planejamento que ainda não foram enviadas vão para o link dele.']),
-        p('Mandar o link de aprovação ao cliente', ['Conteúdo > Link de aprovação: copie e envie no WhatsApp.', 'O link é fixo por cliente e abre sem senha.']),
+        p('Mandar o link de aprovação ao cliente', ['Conteúdo > Enviar para aprovação: escolha o que o cliente vê, copie o link ou envie no WhatsApp.', 'O link é fixo por cliente e abre sem senha.']),
         p('Aguardar a resposta do cliente', ['Ele aprova uma a uma, pede alteração ou usa “Aprovar tudo deste mês”.', 'No cartão da tarefa aparece a marca “Plano enviado”, depois “Plano aprovado” ou “Plano: ajuste”.', 'O pedido de alteração aparece no cartão e no sino do painel.']),
         p('Ajustar as ideias que tiveram pedido de alteração', ['Abra a tarefa, corrija o roteiro ou a data e, em “Planejamento no link do cliente”, volte para “Aguardando aprovação” para o cliente ver de novo.']),
       ],

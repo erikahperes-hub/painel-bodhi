@@ -1864,3 +1864,42 @@ textarea.ft-titulo{resize:none;overflow:hidden;display:block}
 .orc-and .fim b{color:var(--petroleo)}
 .orc-and-msg{margin-top:10px}
 @media (max-width:700px){.orc-and{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Enviar para aprovação (Conteúdo): duas colunas, "O cliente não vê" e "O cliente vê". Só vale dentro desta janela (classes .ap-*). */
+.ap-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ap-col{border-radius:18px;padding:12px;min-width:0}
+.ap-fora{background:var(--poco)}
+.ap-dentro{background:rgba(35,187,132,.12)}
+.ap-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
+.ap-h h3{font:700 13px var(--ui);margin:0}
+.ap-fora .ap-h h3{color:var(--ink-2)}
+.ap-dentro .ap-h h3{color:#0C6646}
+.ap-lista{display:grid;gap:8px;max-height:46vh;overflow:auto;align-content:start;min-height:120px}
+.ap-card{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;cursor:pointer}
+.ap-card:hover{border-color:var(--petroleo)}
+.ap-card:focus-visible{outline:2px solid var(--petroleo);outline-offset:2px}
+.ap-th{width:44px;height:55px;border-radius:9px;background:var(--canvas);overflow:hidden;flex:none}
+.ap-th img{width:100%;height:100%;object-fit:cover;display:block}
+.ap-t{display:grid;gap:2px;min-width:0;flex:1}
+.ap-t b{font:600 14px var(--ui);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ap-t small{font:400 12px var(--ui);color:var(--ink-3)}
+.ap-ic{flex:none;font-style:normal;font:700 20px var(--ui);color:var(--petroleo);width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:var(--canvas)}
+.ap-dentro .ap-ic{color:#B33A3A}
+.ap-vazio{margin:0;padding:18px 8px;text-align:center;font:400 13px var(--ui);color:var(--ink-3)}
+.ap-aviso{margin:10px 0 0}
+.ap-rod{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.ap-n{font:400 14px var(--ui)}
+.ap-n b{font:700 20px var(--ui)}
+@media (max-width:640px){.ap-cols{grid-template-columns:minmax(0,1fr)}.ap-lista{max-height:30vh;min-height:0}.ap-rod .actions{width:100%}.ap-rod .actions .btn{flex:1;justify-content:center}}
+html[data-modo="noturno"] .ap-dentro{background:rgba(35,187,132,.14)}
+html[data-modo="noturno"] .ap-dentro .ap-h h3{color:#BFEFDD}
+html[data-modo="noturno"] .ap-dentro .ap-ic{color:#F2A0A0}
+.ap-extra{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin-top:6px}
+.ap-novo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 0}
+.ap-novo .lbl{flex:1;min-width:200px}
+.ap-abas{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.ap-aba{flex:none;display:inline-flex;align-items:center;gap:6px;font:600 13px var(--ui);padding:9px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink-2);cursor:pointer;white-space:nowrap}
+.ap-aba.on{background:var(--petroleo);border-color:var(--petroleo);color:#fff}
+.ap-aba-n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--verde);color:#0B3B2B;font:700 11px var(--ui)}
+.ap-aba:focus-visible{outline:2px solid var(--petroleo);outline-offset:2px}
+.ap-dica{margin:0 0 10px}

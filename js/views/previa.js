@@ -1,7 +1,7 @@
-import { store } from '../store.js?v=244';
-import { esc, hojeISO } from '../util.js?v=244';
-import { ic, flor } from '../icons.js?v=244';
-import { montarFeed, ETAPAS_CLIENTE } from '../instagram.js?v=244';
+import { store } from '../store.js?v=245';
+import { esc, hojeISO } from '../util.js?v=245';
+import { ic, flor } from '../icons.js?v=245';
+import { montarFeed, ETAPAS_CLIENTE } from '../instagram.js?v=245';
 
 export default {
   titulo: () => 'Prévia do cliente',
@@ -13,7 +13,7 @@ export default {
     return `<div class="card">
       <div class="card-h"><div><h2>${esc(c.nome)}</h2><p class="sub">É assim que o cliente vê a página dele. As ideias do Planejamento que ainda não foram enviadas aparecem aqui marcadas como “Ainda não enviado”, só para você conferir.</p></div>
         <div class="actions"><button class="btn sec sm" data-act="ir" data-rota="conteudo" data-ref="${esc(c.id)}">Voltar ao conteúdo</button>
-          <button class="btn pri sm" data-act="link-aprovacao" data-cliente="${esc(c.id)}">${ic('link')}Link de aprovação</button></div></div>
+          <button class="btn pri sm" data-act="link-aprovacao" data-cliente="${esc(c.id)}">${ic('send')}Enviar para aprovação</button></div></div>
       <div id="ig-previa" data-cliente="${esc(c.id)}"></div></div>`;
   },
 

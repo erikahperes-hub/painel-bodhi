@@ -1,11 +1,11 @@
-import { store } from './store.js?v=244';
-import { esc, toast, dataBR, urlSegura, diasAte } from './util.js?v=244';
-import { ic } from './icons.js?v=244';
-import { confirmar, abrirGaveta, abrirModal } from './ui.js?v=244';
-import { ETAPAS, FORMATOS, REDES, atrasada, prazoAjuste } from './conteudo.js?v=244';
-import { idDrive, avisoLinkDrive, urlAbrir, urlBaixar, urlImagem, urlPlayer } from './drive.js?v=244';
-import { escolherDaPasta } from './drive-escolher.js?v=244';
-import { config } from './config.js?v=244';
+import { store } from './store.js?v=245';
+import { esc, toast, dataBR, urlSegura, diasAte } from './util.js?v=245';
+import { ic } from './icons.js?v=245';
+import { confirmar, abrirGaveta, abrirModal } from './ui.js?v=245';
+import { ETAPAS, FORMATOS, REDES, atrasada, prazoAjuste } from './conteudo.js?v=245';
+import { idDrive, avisoLinkDrive, urlAbrir, urlBaixar, urlImagem, urlPlayer } from './drive.js?v=245';
+import { escolherDaPasta } from './drive-escolher.js?v=245';
+import { config } from './config.js?v=245';
 
 // Ficha da tarefa de conteúdo. Pensada para o dia a dia de quem cria posts:
 //  - em cima, o caminho da tarefa (planejamento até publicado) com o próximo passo em destaque;

@@ -1,7 +1,7 @@
-import { esc, dataBR, mesNome, hojeISO, iniciais } from './util.js?v=244';
-import { ic } from './icons.js?v=244';
-import { urlImagem, urlPlayer } from './drive.js?v=244';
-import { config } from './config.js?v=244';
+import { esc, dataBR, mesNome, hojeISO, iniciais } from './util.js?v=245';
+import { ic } from './icons.js?v=245';
+import { urlImagem, urlPlayer } from './drive.js?v=245';
+import { config } from './config.js?v=245';
 
 // Visual de Instagram usado na prévia do painel e na página de aprovação do cliente.
 // Recebe os dados prontos, então funciona com ou sem login.
